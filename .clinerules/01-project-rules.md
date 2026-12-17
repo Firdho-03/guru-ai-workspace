@@ -1,0 +1,5 @@
+- OS: Windows dengan terminal PowerShell (JANGAN pakai perintah CMD seperti `dir /b`).
+- DILARANG membaca, memindai, atau mengubah `venv/`, `__pycache__/`, `.git/`, `node_modules/`, dan `.env`.
+- Fokus hanya pada file yang disebut dengan `@namafile` atau relevan langsung dengan error.
+- Jika percobaan perbaikan error yang sama gagal 2 kali, BERHENTI dan laporkan akar masalahnya.
+- Perubahan kode harus minimal, rapi, dan tidak menyentuh modul di luar instruksi.

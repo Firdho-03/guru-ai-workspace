@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="id" data-bs-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guru AI — Ruang Kerja Perangkat Ajar Kurikulum Merdeka</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml" />
+  <meta name="theme-color" content="#1e3a5f" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Bootstrap 5.3 + Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+
+  <!-- ==================== 1. LANDING PAGE ==================== -->
+  <div id="landingView">
+    <nav class="navbar navbar-expand-lg sticky-top lp-navbar py-2">
+      <div class="container">
+        <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="#">
+          <img src="/static/icon.svg" alt="Logo" width="30" height="30" />
+          <span>Guru AI</span>
+        </a>
+        <div class="d-none d-lg-flex gap-4 small fw-medium text-secondary">
+          <a href="#fitur" class="text-decoration-none text-secondary">Kemampuan</a>
+          <a href="#alur" class="text-decoration-none text-secondary">Alur Kerja</a>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <button type="button" class="btn btn-outline-secondary btn-sm" onclick="toggleTheme()" title="Ganti Tema">
+            <i class="bi bi-circle-half js-theme-icon"></i>
+          </button>
+          <button type="button" class="btn btn-outline-secondary btn-sm px-3" onclick="openAuthModal('login')">Masuk</button>
+          <button type="button" class="btn btn-primary btn-sm px-3" onclick="openAuthModal('register')">Daftar</button>
+        </div>
+      </div>
+    </nav>
+
+    <section class="lp-hero">
+      <div class="container">
+        <div class="row align-items-center g-5">
+          <div class="col-lg-6">
+            <span class="badge rounded-pill text-bg-secondary bg-opacity-25 text-body border mb-3 px-3 py-2 fw-semibold">
+              <i class="bi bi-journal-check me-1"></i> Kurikulum Merdeka · Ruang Kerja Guru
+            </span>
+            <h1 class="lp-hero-title mb-3">Satu modul ajar, seluruh perangkat mengajar siap cetak.</h1>
+            <p class="lead text-secondary fs-6 mb-4">
+              Unggah buku atau modul referensi dalam format PDF, Word, atau teks. Guru AI menyusun Modul Ajar (RPP),
+              Bank Soal beserta kisi-kisi, hingga dek presentasi kelas—lengkap dengan kop surat resmi sekolah Anda.
+            </p>
+            <div class="d-flex flex-wrap gap-2 mb-4">
+              <button type="button" class="btn btn-primary btn-lg px-4 fs-6" onclick="openAuthModal('register')">
+                Mulai Ruang Kerja <i class="bi bi-arrow-right ms-1"></i>
+              </button>
+              <button type="button" class="btn btn-outline-secondary btn-lg px-4 fs-6" onclick="openAuthModal('login')">
+                Masuk ke Akun
+              </button>
+            </div>
+            <div class="d-flex flex-wrap gap-3 pt-3 border-top small text-secondary">
+              <span><i class="bi bi-check2 text-success me-1"></i>OCR Lokal PDF Scan</span>
+              <span><i class="bi bi-check2 text-success me-1"></i>.docx · .xlsx · .pptx · .pdf · .zip</span>
+              <span><i class="bi bi-check2 text-success me-1"></i>Arsip Terisolasi Per Akun</span>
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="lp-preview-card">
+              <div class="lp-preview-head d-flex justify-content-between align-items-center">
+                <div class="d-flex align-items-center gap-2">
+                  <i class="bi bi-box-seam text-primary"></i>
+                  <span class="fw-semibold small">Paket Perangkat Ajar 1-Klik</span>
+                </div>
+                <span class="badge text-bg-primary">5 Berkas Siap Pakai</span>
+              </div>
+              <div class="p-4">
+                <div class="list-group list-group-flush border rounded-3 overflow-hidden">
+                  <div class="list-group-item d-flex justify-content-between align-items-center py-3">
+                    <div class="d-flex align-items-center gap-3">
+                      <span class="icon-box icon-box-primary"><i class="bi bi-file-earmark-word"></i></span>
+                      <div>
+                        <div class="fw-semibold small">Modul Ajar / RPP Lengkap</div>
+                        <div class="text-secondary" style="font-size:0.78rem;">Kop surat, sintaks model, rubrik KKTP, LKPD</div>
+                      </div>
+                    </div>
+                    <span class="badge text-bg-secondary">.docx</span>
+                  </div>
+                  <div class="list-group-item d-flex justify-content-between align-items-center py-3">
+                    <div class="d-flex align-items-center gap-3">
+                      <span class="icon-box icon-box-success"><i class="bi bi-ui-checks-grid"></i></span>
+                      <div>
+                        <div class="fw-semibold small">Bank Soal, Kisi-Kisi &amp; Pembahasan</div>
+                        <div class="text-secondary" style="font-size:0.78rem;">Naskah siswa, tabel C1–C6, kunci &amp; penskoran</div>
+                      </div>
+                    </div>
+                    <span class="badge text-bg-success">.docx · .xlsx</span>
+                  </div>
+                  <div class="list-group-item d-flex justify-content-between align-items-center py-3">
+                    <div class="d-flex align-items-center gap-3">
+                      <span class="icon-box icon-box-warning"><i class="bi bi-easel2"></i></span>
+                      <div>
+                        <div class="fw-semibold small">Slide Presentasi 16:9 + Catatan Guru</div>
+                        <div class="text-secondary" style="font-size:0.78rem;">Poin ringkas, kotak sorotan, speaker notes</div>
+                      </div>
+                    </div>
+                    <span class="badge text-bg-warning">.pptx · .pdf</span>
+                  </div>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mt-3 small text-secondary">
+                  <span><i class="bi bi-lightning-charge me-1"></i>Cache OCR tersimpan otomatis</span>
+                  <span><i class="bi bi-pencil-square me-1"></i>Editor cepat di browser</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="py-5 border-bottom" id="fitur">
+      <div class="container py-3">
+        <div class="mb-4" style="max-width:560px;">
+          <h2 class="font-serif fw-semibold mb-2">Dirancang untuk alur kerja guru yang nyata.</h2>
+          <p class="text-secondary small">Fokus pada ketepatan materi berdasarkan buku rujukan dan dokumen yang langsung rapi saat dibuka di Microsoft Office.</p>
+        </div>
+        <div class="row g-4">
+          <div class="col-md-4">
+            <div class="card h-100 p-4">
+              <div class="icon-box icon-box-primary mb-3"><i class="bi bi-folder2-open"></i></div>
+              <h3 class="h6 fw-bold mb-2">Unggah Sekali, Pakai Berkali-kali</h3>
+              <p class="small text-secondary mb-0">PDF hasil pindai dibaca lewat OCR lokal lalu disimpan di pustaka akun. Pembuatan RPP, soal, dan slide berikutnya berjalan tanpa menunggu OCR ulang.</p>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="card h-100 p-4">
+              <div class="icon-box icon-box-success mb-3"><i class="bi bi-building-check"></i></div>
+              <h3 class="h6 fw-bold mb-2">Kop Surat &amp; Identitas Terkunci</h3>
+              <p class="small text-secondary mb-0">Simpan nama sekolah, instansi, logo kiri/kanan, penyusun, dan kepala sekolah sekali saja. Data tersebut tertanam konsisten di setiap berkas.</p>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="card h-100 p-4">
+              <div class="icon-box icon-box-warning mb-3"><i class="bi bi-sliders"></i></div>
+              <h3 class="h6 fw-bold mb-2">Sunting Cepat &amp; Render Ulang</h3>
+              <p class="small text-secondary mb-0">Ubah tujuan pembelajaran, redaksi soal, kunci jawaban, atau isi slide langsung dari halaman Riwayat lalu render ulang tanpa memanggil AI lagi.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="py-5 border-bottom" id="alur">
+      <div class="container py-3">
+        <h2 class="font-serif fw-semibold mb-4">Empat langkah ringkas.</h2>
+        <div class="row g-3">
+          <div class="col-sm-6 col-lg-3">
+            <div class="card h-100 p-3">
+              <span class="lp-step-num mb-3">1</span>
+              <h4 class="h6 fw-bold mb-1">Lengkapi Kop Surat</h4>
+              <p class="small text-secondary mb-0">Atur identitas sekolah, penyusun, kepala sekolah, dan logo di akun Anda.</p>
+            </div>
+          </div>
+          <div class="col-sm-6 col-lg-3">
+            <div class="card h-100 p-3">
+              <span class="lp-step-num mb-3">2</span>
+              <h4 class="h6 fw-bold mb-1">Unggah Modul</h4>
+              <p class="small text-secondary mb-0">Unggah PDF (digital/scan), DOCX, atau TXT dengan pilihan rentang halaman.</p>
+            </div>
+          </div>
+          <div class="col-sm-6 col-lg-3">
+            <div class="card h-100 p-3">
+              <span class="lp-step-num mb-3">3</span>
+              <h4 class="h6 fw-bold mb-1">Susun Dokumen</h4>
+              <p class="small text-secondary mb-0">Pilih RPP, Bank Soal, PPT, atau Paket 1-Klik untuk membuat semuanya sekaligus.</p>
+            </div>
+          </div>
+          <div class="col-sm-6 col-lg-3">
+            <div class="card h-100 p-3">
+              <span class="lp-step-num mb-3">4</span>
+              <h4 class="h6 fw-bold mb-1">Sunting &amp; Unduh</h4>
+              <p class="small text-secondary mb-0">Periksa di editor cepat lalu unduh dalam format Word, Excel, PowerPoint, PDF, atau ZIP.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="py-4">
+      <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-2 small text-secondary">
+        <span>Guru AI Workspace — Sistem Penyusunan Perangkat Ajar Kurikulum Merdeka</span>
+        <span>Multi-User · PWA Siap Pasang</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ==================== 2. MODAL AUTENTIKASI (BOOTSTRAP) ==================== -->
+  <div class="modal fade" id="authModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border shadow-lg rounded-4">
+        <div class="modal-header border-0 pb-0 px-4 pt-4">
+          <div>
+            <h5 class="modal-title font-serif fs-4 fw-semibold" id="authHeading">Masuk ke Ruang Kerja</h5>
+            <p class="text-secondary small mb-0" id="authSubheading">Akses pustaka modul, kop surat, dan arsip perangkat ajar Anda.</p>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+        </div>
+        <div class="modal-body p-4">
+          <div id="authAlert" class="alert d-none py-2 small" role="alert"></div>
+
+          <ul class="nav nav-pills nav-fill bg-body-secondary p-1 rounded-3 mb-4">
+            <li class="nav-item">
+              <button type="button" class="nav-link active py-2 small fw-semibold" id="tabLoginBtn" onclick="switchAuthMode('login')">Masuk</button>
+            </li>
+            <li class="nav-item">
+              <button type="button" class="nav-link py-2 small fw-semibold" id="tabRegisterBtn" onclick="switchAuthMode('register')">Daftar Baru</button>
+            </li>
+          </ul>
+
+          <form id="loginForm">
+            <div class="mb-3">
+              <label class="form-label" for="loginEmail">Email</label>
+              <input type="email" class="form-control" id="loginEmail" required placeholder="guru@sekolah.sch.id" autocomplete="email" />
+            </div>
+            <div class="mb-4">
+              <label class="form-label" for="loginPassword">Password</label>
+              <input type="password" class="form-control" id="loginPassword" required placeholder="Masukkan password" autocomplete="current-password" />
+            </div>
+            <button type="submit" id="loginSubmitBtn" class="btn btn-primary w-100 py-2">Masuk</button>
+          </form>
+
+          <form id="registerForm" class="d-none">
+            <div class="mb-3">
+              <label class="form-label" for="regName">Nama Lengkap + Gelar</label>
+              <input type="text" class="form-control" id="regName" required placeholder="Contoh: Siti Rahma, S.Pd." autocomplete="name" />
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="regEmail">Email</label>
+              <input type="email" class="form-control" id="regEmail" required placeholder="guru@sekolah.sch.id" autocomplete="email" />
+            </div>
+            <div class="mb-4">
+              <label class="form-label" for="regPassword">Password (minimal 6 karakter)</label>
+              <input type="password" class="form-control" id="regPassword" required minlength="6" placeholder="Buat password aman" autocomplete="new-password" />
+            </div>
+            <button type="submit" id="regSubmitBtn" class="btn btn-primary w-100 py-2">Buat Akun &amp; Masuk</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 3. WORKSPACE UTAMA ==================== -->
+  <div id="appShell">
+
+    <!-- Sidebar (Fixed Desktop / Offcanvas Mobile) -->
+    <aside class="ws-sidebar offcanvas-lg offcanvas-start" tabindex="-1" id="sidebarNav">
+      <div class="ws-sidebar-brand justify-content-between">
+        <div class="d-flex align-items-center gap-2">
+          <img src="/static/icon.svg" alt="Logo" width="30" height="30" />
+          <div class="lh-sm">
+            <div class="fw-bold small">Guru AI</div>
+            <div class="text-secondary" style="font-size:0.72rem;">Kurikulum Merdeka</div>
+          </div>
+        </div>
+        <button type="button" class="btn-close d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#sidebarNav" aria-label="Tutup"></button>
+      </div>
+
+      <div class="p-2 flex-grow-1 overflow-y-auto">
+        <div class="ws-nav-group">Ringkasan</div>
+        <button class="ws-nav-link active" data-tab="dashboard" onclick="switchTab('dashboard')">
+          <span class="d-flex align-items-center gap-2"><i class="bi bi-grid"></i> Dashboard</span>
+        </button>
+        <button class="ws-nav-link" data-tab="paket" onclick="switchTab('paket')">
+          <span class="d-flex align-items-center gap-2"><i class="bi bi-box-seam"></i> Paket Ajar 1-Klik</span>
+          <span class="badge text-bg-primary">ZIP</span>
+        </button>
+
+        <div class="ws-nav-group">Generator Satuan</div>
+        <button class="ws-nav-link" data-tab="rpp" onclick="switchTab('rpp')">
+          <span class="d-flex align-items-center gap-2"><i class="bi bi-file-earmark-text"></i> Modul Ajar / RPP</span>
+        </button>
+        <button class="ws-nav-link" data-tab="soal" onclick="switchTab('soal')">
+          <span class="d-flex align-items-center gap-2"><i class="bi bi-ui-checks-grid"></i> Bank Soal &amp; Kisi-Kisi</span>
+        </button>
+        <button class="ws-nav-link" data-tab="ppt" onclick="switchTab('ppt')">
+          <span class="d-flex align-items-center gap-2"><i class="bi bi-easel2"></i> Presentasi PPT</span>
+        </button>
+
+        <div class="ws-nav-group">Arsip &amp; Bahan</div>
+        <button class="ws-nav-link" data-tab="modules" onclick="switchTab('modules')">
+          <span class="d-flex align-items-center gap-2"><i class="bi bi-folder2-open"></i> Pustaka Modul</span>
+        </button>
+        <button class="ws-nav-link" data-tab="history" onclick="switchTab('history')">
+          <span class="d-flex align-items-center gap-2"><i class="bi bi-clock-history"></i> Riwayat &amp; Editor</span>
+        </button>
+      </div>
+
+      <div class="p-3 border-top">
+        <button class="ws-kop-mini" data-tab="profile" onclick="openProfileSettings(null)">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <span class="text-uppercase fw-bold text-primary" style="font-size:0.66rem;letter-spacing:0.06em;">Kop &amp; Identitas</span>
+            <i class="bi bi-gear text-secondary small"></i>
+          </div>
+          <div class="fw-semibold small text-truncate" id="sidebarProfileName">Belum diatur</div>
+          <div class="text-secondary text-truncate" style="font-size:0.75rem;" id="sidebarProfileSchool">Klik untuk melengkapi</div>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Column -->
+    <div class="ws-main">
+
+      <!-- Sticky Topbar -->
+      <header class="ws-topbar">
+        <div class="d-flex align-items-center gap-2">
+          <button class="btn btn-outline-secondary btn-sm d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarNav" aria-label="Menu">
+            <i class="bi bi-list fs-5"></i>
+          </button>
+          <span class="fw-semibold" id="topbarTitle">Dashboard</span>
+        </div>
+
+        <div class="d-flex align-items-center gap-2">
+          <button id="installBtn" class="btn btn-success btn-sm d-none" type="button">
+            <i class="bi bi-download me-1"></i><span class="d-none d-sm-inline">Pasang PWA</span>
+          </button>
+
+          <button type="button" class="btn btn-primary btn-sm d-none d-md-inline-flex align-items-center gap-1" onclick="switchTab('paket')">
+            <i class="bi bi-plus-lg"></i> Paket 1-Klik
+          </button>
+
+          <button type="button" class="btn btn-outline-secondary btn-sm" onclick="toggleTheme()" title="Ganti Tema Gelap / Terang">
+            <i class="bi bi-circle-half js-theme-icon"></i>
+          </button>
+
+          <!-- User Account Dropdown -->
+          <div class="dropdown">
+            <button class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-2 dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+              <span class="user-avatar" id="topbarAvatar">G</span>
+              <span class="d-none d-sm-inline small fw-medium" id="topbarUserName">Akun</span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+              <li class="px-3 py-2 border-bottom">
+                <div class="fw-semibold small" id="dropdownUserName">-</div>
+                <div class="text-secondary" style="font-size:0.75rem;" id="dropdownUserEmail">-</div>
+              </li>
+              <li>
+                <button class="dropdown-item small py-2" onclick="openProfileSettings(null)">
+                  <i class="bi bi-building-gear me-2"></i>Pengaturan Kop &amp; Identitas
+                </button>
+              </li>
+              <li><hr class="dropdown-divider my-1" /></li>
+              <li>
+                <button class="dropdown-item small py-2 text-danger" onclick="handleLogout()">
+                  <i class="bi bi-box-arrow-right me-2"></i>Keluar
+                </button>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </header>
+
+      <!-- Workspace Content -->
+      <main class="ws-content">
+
+        <!-- ==================== TAB 0: DASHBOARD ==================== -->
+        <section id="tab-dashboard" class="ws-section active">
+          <div class="mb-4">
+            <h1 class="font-serif h3 fw-semibold mb-1" id="dashGreeting">Ringkasan Ruang Kerja</h1>
+            <p class="text-secondary small mb-0" id="dashDateSubtitle">Pantau arsip modul, perangkat ajar terbaru, dan kesiapan jalur AI.</p>
+          </div>
+
+          <!-- Kop Status Banner -->
+          <div class="card kop-banner js-profile-banner mb-4">
+            <div class="card-body py-3 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+              <div>
+                <div class="text-uppercase fw-bold small text-primary js-banner-kicker" style="font-size:0.7rem;letter-spacing:0.06em;">
+                  Kop Surat &amp; Identitas Aktif
+                </div>
+                <div class="fw-semibold js-banner-school">Memuat profil...</div>
+                <div class="small text-secondary js-banner-teacher"></div>
+              </div>
+              <button type="button" class="btn btn-outline-secondary btn-sm js-banner-btn flex-shrink-0" onclick="openProfileSettings('dashboard')">
+                Ubah Kop &amp; Identitas
+              </button>
+            </div>
+          </div>
+
+          <!-- KPI Cards -->
+          <div class="row g-3 mb-4">
+            <div class="col-sm-6 col-xl-3">
+              <div class="card h-100">
+                <div class="card-body d-flex align-items-start justify-content-between">
+                  <div>
+                    <div class="text-secondary text-uppercase fw-bold" style="font-size:0.7rem;letter-spacing:0.05em;">Modul di Cache OCR</div>
+                    <div class="fs-2 fw-bold tabular-nums my-1" id="kpiModules">0</div>
+                    <div class="small text-secondary" id="kpiChars">0 karakter tersimpan</div>
+                  </div>
+                  <span class="icon-box icon-box-primary"><i class="bi bi-folder2-open"></i></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-sm-6 col-xl-3">
+              <div class="card h-100">
+                <div class="card-body d-flex align-items-start justify-content-between">
+                  <div>
+                    <div class="text-secondary text-uppercase fw-bold" style="font-size:0.7rem;letter-spacing:0.05em;">Total Dokumen</div>
+                    <div class="fs-2 fw-bold tabular-nums my-1" id="kpiTotalDocs">0</div>
+                    <div class="small text-secondary" id="kpiBreakdown">0 RPP · 0 Soal · 0 PPT</div>
+                  </div>
+                  <span class="icon-box icon-box-success"><i class="bi bi-file-earmark-check"></i></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-sm-6 col-xl-3">
+              <div class="card h-100">
+                <div class="card-body d-flex align-items-start justify-content-between">
+                  <div>
+                    <div class="text-secondary text-uppercase fw-bold" style="font-size:0.7rem;letter-spacing:0.05em;">Paket Lengkap (ZIP)</div>
+                    <div class="fs-2 fw-bold tabular-nums my-1" id="kpiPaket">0</div>
+                    <div class="small text-secondary">Arsip RPP + Soal + PPT</div>
+                  </div>
+                  <span class="icon-box icon-box-warning"><i class="bi bi-box-seam"></i></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-sm-6 col-xl-3">
+              <div class="card h-100">
+                <div class="card-body d-flex align-items-start justify-content-between">
+                  <div>
+                    <div class="text-secondary text-uppercase fw-bold" style="font-size:0.7rem;letter-spacing:0.05em;">Provider AI Aktif</div>
+                    <div class="fs-2 fw-bold tabular-nums my-1" id="kpiProviders">-</div>
+                    <div class="small text-secondary">Multi-provider fallback</div>
+                  </div>
+                  <span class="icon-box icon-box-info"><i class="bi bi-cpu"></i></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Split Grid: Quick Actions & Recent Docs (Left) | AI Router Status (Right) -->
+          <div class="row g-4">
+            <div class="col-lg-8">
+              <div class="card mb-4">
+                <div class="card-header bg-transparent py-3 d-flex justify-content-between align-items-center">
+                  <span class="fw-semibold">Aksi Cepat</span>
+                  <span class="small text-secondary">Pilih alat yang ingin digunakan</span>
+                </div>
+                <div class="card-body">
+                  <div class="row g-3">
+                    <div class="col-md-6">
+                      <button type="button" class="action-tile" onclick="switchTab('paket')">
+                        <span class="icon-box icon-box-primary"><i class="bi bi-box-seam"></i></span>
+                        <div class="flex-grow-1">
+                          <div class="fw-semibold small">Paket Ajar 1-Klik (.zip)</div>
+                          <div class="text-secondary" style="font-size:0.78rem;">Buat RPP, Bank Soal &amp; PPT sekaligus</div>
+                        </div>
+                        <i class="bi bi-chevron-right text-secondary small"></i>
+                      </button>
+                    </div>
+                    <div class="col-md-6">
+                      <button type="button" class="action-tile" onclick="switchTab('rpp')">
+                        <span class="icon-box icon-box-info"><i class="bi bi-file-earmark-word"></i></span>
+                        <div class="flex-grow-1">
+                          <div class="fw-semibold small">Susun Modul Ajar / RPP</div>
+                          <div class="text-secondary" style="font-size:0.78rem;">Word siap cetak lengkap kop surat</div>
+                        </div>
+                        <i class="bi bi-chevron-right text-secondary small"></i>
+                      </button>
+                    </div>
+                    <div class="col-md-6">
+                      <button type="button" class="action-tile" onclick="switchTab('soal')">
+                        <span class="icon-box icon-box-success"><i class="bi bi-ui-checks-grid"></i></span>
+                        <div class="flex-grow-1">
+                          <div class="fw-semibold small">Buat Bank Soal &amp; Kisi-Kisi</div>
+                          <div class="text-secondary" style="font-size:0.78rem;">Ekspor Word &amp; Excel terstruktur</div>
+                        </div>
+                        <i class="bi bi-chevron-right text-secondary small"></i>
+                      </button>
+                    </div>
+                    <div class="col-md-6">
+                      <button type="button" class="action-tile" onclick="switchTab('ppt')">
+                        <span class="icon-box icon-box-warning"><i class="bi bi-easel2"></i></span>
+                        <div class="flex-grow-1">
+                          <div class="fw-semibold small">Buat Slide Presentasi</div>
+                          <div class="text-secondary" style="font-size:0.78rem;">PowerPoint 16:9 &amp; PDF siap tayang</div>
+                        </div>
+                        <i class="bi bi-chevron-right text-secondary small"></i>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header bg-transparent py-3 d-flex justify-content-between align-items-center">
+                  <span class="fw-semibold">Dokumen Terbaru</span>
+                  <button type="button" class="btn btn-link btn-sm text-decoration-none p-0" onclick="switchTab('history')">Lihat Semua</button>
+                </div>
+                <div class="table-responsive">
+                  <table class="table table-hover align-middle">
+                    <thead>
+                      <tr>
+                        <th class="ps-3">Jenis</th>
+                        <th>Judul &amp; Mapel</th>
+                        <th class="text-end pe-3">Aksi</th>
+                      </tr>
+                    </thead>
+                    <tbody id="dashRecentBody">
+                      <tr><td colspan="3" class="text-center text-secondary py-4">Memuat riwayat...</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-lg-4">
+              <div class="card h-100">
+                <div class="card-header bg-transparent py-3 d-flex justify-content-between align-items-center">
+                  <span class="fw-semibold">Status Router AI</span>
+                  <button type="button" class="btn btn-outline-secondary btn-sm" id="pingProvidersBtn" onclick="pingProviders()">
+                    <i class="bi bi-activity me-1"></i>Uji Koneksi
+                  </button>
+                </div>
+                <div class="card-body">
+                  <p class="small text-secondary mb-3">
+                    Urutan prioritas otomatis saat menyusun dokumen. Uji koneksi hanya mengecek daftar model tanpa memotong kuota chat.
+                  </p>
+                  <div class="list-group list-group-flush" id="dashProvidersList">
+                    <div class="text-secondary small">Memuat status provider...</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 1: PAKET AJAR 1-KLIK (.ZIP) ==================== -->
+        <section id="tab-paket" class="ws-section">
+          <div class="mb-4">
+            <h1 class="font-serif h3 fw-semibold mb-1">Paket Ajar 1-Klik (.zip)</h1>
+            <p class="text-secondary small mb-0">Hasilkan RPP (.docx), Bank Soal (.docx &amp; .xlsx), serta Slide Presentasi (.pptx &amp; .pdf) sekaligus dari satu modul.</p>
+          </div>
+
+          <div class="card kop-banner js-profile-banner mb-4">
+            <div class="card-body py-3 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+              <div>
+                <div class="text-uppercase fw-bold small text-primary js-banner-kicker" style="font-size:0.7rem;letter-spacing:0.06em;">Kop Surat &amp; Identitas Aktif</div>
+                <div class="fw-semibold js-banner-school">Memuat profil...</div>
+                <div class="small text-secondary js-banner-teacher"></div>
+              </div>
+              <button type="button" class="btn btn-outline-secondary btn-sm js-banner-btn flex-shrink-0" onclick="openProfileSettings('paket')">Ubah Kop &amp; Identitas</button>
+            </div>
+          </div>
+
+          <div class="card mb-4">
+            <div class="card-body p-4">
+              <form id="generatePaketForm">
+                <div class="mb-3">
+                  <label class="form-label" for="paketModuleSelect">Pilih Modul Referensi dari Pustaka</label>
+                  <select class="form-select js-module-select" id="paketModuleSelect"></select>
+                </div>
+
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <label class="form-label" for="paketMapel">Mata Pelajaran (kosong = otomatis)</label>
+                    <input type="text" class="form-control" id="paketMapel" placeholder="Otomatis dari isi modul" />
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label" for="paketTopik">Topik Materi (kosong = otomatis)</label>
+                    <input type="text" class="form-control" id="paketTopik" placeholder="Otomatis dari isi modul" />
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label" for="paketFase">Fase / Kelas</label>
+                    <input type="text" class="form-control" id="paketFase" value="Fase E / Kelas X" />
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label" for="paketNama">Nama Arsip Paket (kosong = otomatis)</label>
+                    <input type="text" class="form-control" id="paketNama" placeholder="Mis. Paket_Bab_1_Kelas_X" />
+                  </div>
+                </div>
+
+                <div class="section-divider">Pengaturan RPP</div>
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <label class="form-label" for="paketAlokasiRpp">Alokasi Waktu RPP</label>
+                    <input type="text" class="form-control" id="paketAlokasiRpp" value="2 JP (2 x 45 Menit)" />
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label" for="paketModel">Model Pembelajaran</label>
+                    <select class="form-select" id="paketModel">
+                      <option>Problem Based Learning (PBL)</option>
+                      <option>Project Based Learning (PjBL)</option>
+                      <option>Discovery Learning</option>
+                      <option>Inquiry Learning</option>
+                      <option>Cooperative Learning</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="section-divider">Pengaturan Bank Soal &amp; Kisi-Kisi</div>
+                <div class="row g-3">
+                  <div class="col-md-4">
+                    <label class="form-label" for="paketPg">Jumlah Pilihan Ganda</label>
+                    <input type="number" class="form-control" id="paketPg" value="10" min="0" max="30" />
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label" for="paketOpsi">Jumlah Opsi</label>
+                    <select class="form-select" id="paketOpsi">
+                      <option value="4">4 Opsi (A–D)</option>
+                      <option value="5">5 Opsi (A–E)</option>
+                    </select>
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label" for="paketUraian">Jumlah Uraian</label>
+                    <input type="number" class="form-control" id="paketUraian" value="5" min="0" max="15" />
+                  </div>
+                </div>
+
+                <div class="section-divider">Pengaturan Presentasi PPT</div>
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <label class="form-label" for="paketSlide">Total Slide (termasuk Cover, 5–16)</label>
+                    <input type="number" class="form-control" id="paketSlide" value="8" min="5" max="16" />
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label" for="paketTema">Tema Warna Slide</label>
+                    <select class="form-select" id="paketTema">
+                      <option value="navy">Biru Akademik (Navy)</option>
+                      <option value="emerald">Hijau Zamrud (Emerald)</option>
+                      <option value="dark">Modern Gelap (Dark Slate)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="d-flex flex-wrap align-items-center gap-3 mt-4">
+                  <button type="submit" id="generatePaketBtn" class="btn btn-primary px-4">
+                    <i class="bi bi-box-seam me-1"></i> Susun Paket Lengkap (.zip)
+                  </button>
+                  <span id="paketGenStatus" class="small text-secondary"></span>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <div id="paketResultCard" class="card border-success d-none">
+            <div class="card-body p-4">
+              <h5 class="h6 fw-bold text-success mb-1"><i class="bi bi-check-circle me-1"></i> Paket Ajar Lengkap Siap Diunduh</h5>
+              <p id="paketResultMeta" class="small text-secondary mb-3"></p>
+              <div class="d-flex flex-wrap gap-2">
+                <a id="paketDownloadZip" class="btn btn-success btn-sm" href="#" download><i class="bi bi-file-zip me-1"></i>Unduh Semua (.zip)</a>
+                <a id="paketLinkRpp" class="btn btn-outline-secondary btn-sm" href="#" download>RPP .docx</a>
+                <a id="paketLinkSoalDocx" class="btn btn-outline-secondary btn-sm" href="#" download>Soal .docx</a>
+                <a id="paketLinkSoalXlsx" class="btn btn-outline-secondary btn-sm" href="#" download>Soal .xlsx</a>
+                <a id="paketLinkPptx" class="btn btn-outline-secondary btn-sm" href="#" download>Slide .pptx</a>
+                <a id="paketLinkPdf" class="btn btn-outline-secondary btn-sm" href="#" download>Slide .pdf</a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 2: BUAT RPP ==================== -->
+        <section id="tab-rpp" class="ws-section">
+          <div class="mb-4">
+            <h1 class="font-serif h3 fw-semibold mb-1">Generator Modul Ajar / RPP</h1>
+            <p class="text-secondary small mb-0">Pilih modul tersimpan atau unggah file baru (maks. 25 MB), lalu susun RPP siap cetak.</p>
+          </div>
+
+          <div class="card kop-banner js-profile-banner mb-4">
+            <div class="card-body py-3 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+              <div>
+                <div class="text-uppercase fw-bold small text-primary js-banner-kicker" style="font-size:0.7rem;letter-spacing:0.06em;">Kop Surat &amp; Identitas Aktif</div>
+                <div class="fw-semibold js-banner-school">Memuat profil...</div>
+                <div class="small text-secondary js-banner-teacher"></div>
+              </div>
+              <button type="button" class="btn btn-outline-secondary btn-sm js-banner-btn flex-shrink-0" onclick="openProfileSettings('rpp')">Ubah Kop &amp; Identitas</button>
+            </div>
+          </div>
+
+          <div class="card mb-4">
+            <div class="card-header bg-transparent py-3 fw-semibold">1. Modul Referensi</div>
+            <div class="card-body">
+              <div class="mb-3">
+                <label class="form-label" for="rppModuleSelect">Pilih dari Pustaka (Instan, tanpa OCR ulang)</label>
+                <select class="form-select js-module-select" id="rppModuleSelect"></select>
+              </div>
+              <button class="btn btn-link btn-sm text-decoration-none p-0 fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#quickUploadCollapse">
+                <i class="bi bi-cloud-arrow-up me-1"></i> Unggah file modul baru (.pdf, .docx, .txt)
+              </button>
+              <div class="collapse mt-3" id="quickUploadCollapse">
+                <form id="quickUploadForm" class="p-3 rounded-3 border bg-body-tertiary">
+                  <div class="row g-3">
+                    <div class="col-md-6">
+                      <label class="form-label" for="quickFile">File Modul (maks. 25 MB)</label>
+                      <input type="file" class="form-control" id="quickFile" accept=".pdf,.docx,.txt" required />
+                    </div>
+                    <div class="col-6 col-md-3">
+                      <label class="form-label" for="quickStart">Hal. Awal (PDF)</label>
+                      <input type="number" class="form-control" id="quickStart" value="1" min="1" />
+                    </div>
+                    <div class="col-6 col-md-3">
+                      <label class="form-label" for="quickEnd">Hal. Akhir</label>
+                      <input type="number" class="form-control" id="quickEnd" placeholder="Semua" min="1" />
+                    </div>
+                  </div>
+                  <button type="submit" id="quickUploadBtn" class="btn btn-outline-primary btn-sm mt-3">Unggah &amp; Ekstrak Teks</button>
+                </form>
+              </div>
+            </div>
+          </div>
+
+          <div class="card mb-4">
+            <div class="card-header bg-transparent py-3 fw-semibold">2. Parameter RPP</div>
+            <div class="card-body">
+              <form id="generateRppForm">
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <label class="form-label" for="rppMapel">Mata Pelajaran (kosong = otomatis)</label>
+                    <input type="text" class="form-control" id="rppMapel" placeholder="Contoh: Informatika / Bahasa Inggris" />
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label" for="rppTopik">Topik Materi (kosong = otomatis)</label>
+                    <input type="text" class="form-control" id="rppTopik" placeholder="Otomatis dari isi modul" />
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label" for="rppFase">Fase / Kelas</label>
+                    <input type="text" class="form-control" id="rppFase" value="Fase E / Kelas X" />
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label" for="rppAlokasi">Alokasi Waktu</label>
+                    <input type="text" class="form-control" id="rppAlokasi" value="2 JP (2 x 45 Menit)" />
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label" for="rppModel">Model Pembelajaran</label>
+                    <select class="form-select" id="rppModel">
+                      <option>Problem Based Learning (PBL)</option>
+                      <option>Project Based Learning (PjBL)</option>
+                      <option>Discovery Learning</option>
+                      <option>Inquiry Learning</option>
+                      <option>Cooperative Learning</option>
+                    </select>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label" for="rppOutName">Nama File Output (kosong = otomatis)</label>
+                    <input type="text" class="form-control" id="rppOutName" placeholder="Mis. RPP_Pertemuan_1" />
+                  </div>
+                </div>
+                <div class="d-flex flex-wrap align-items-center gap-3 mt-4">
+                  <button type="submit" id="generateBtn" class="btn btn-primary px-4">
+                    <i class="bi bi-file-earmark-word me-1"></i> Generate Modul Ajar (.docx)
+                  </button>
+                  <span id="genStatus" class="small text-secondary"></span>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <div id="rppResultCard" class="card border-success d-none">
+            <div class="card-body">
+              <h5 class="h6 fw-bold text-success mb-1"><i class="bi bi-check-circle me-1"></i> Hasil RPP Siap Diunduh</h5>
+              <p id="rppResultMeta" class="small text-secondary mb-3"></p>
+              <div class="d-flex flex-wrap gap-2">
+                <a id="rppDownloadLink" class="btn btn-success btn-sm" href="#" download><i class="bi bi-download me-1"></i>Unduh Word (.docx)</a>
+                <button id="rppOpenEditorBtn" class="btn btn-outline-secondary btn-sm"><i class="bi bi-pencil-square me-1"></i>Pratinjau &amp; Edit Isi RPP</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 3: BANK SOAL ==================== -->
+        <section id="tab-soal" class="ws-section">
+          <div class="mb-4">
+            <h1 class="font-serif h3 fw-semibold mb-1">Generator Bank Soal &amp; Kisi-Kisi</h1>
+            <p class="text-secondary small mb-0">Susun naskah soal siswa, kisi-kisi level kognitif C1–C6, kunci jawaban, dan pembahasan dalam Word &amp; Excel.</p>
+          </div>
+
+          <div class="card kop-banner js-profile-banner mb-4">
+            <div class="card-body py-3 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+              <div>
+                <div class="text-uppercase fw-bold small text-primary js-banner-kicker" style="font-size:0.7rem;letter-spacing:0.06em;">Kop Surat &amp; Identitas Aktif</div>
+                <div class="fw-semibold js-banner-school">Memuat profil...</div>
+                <div class="small text-secondary js-banner-teacher"></div>
+              </div>
+              <button type="button" class="btn btn-outline-secondary btn-sm js-banner-btn flex-shrink-0" onclick="openProfileSettings('soal')">Ubah Kop &amp; Identitas</button>
+            </div>
+          </div>
+
+          <div class="card mb-4">
+            <div class="card-body p-4">
+              <form id="generateSoalForm">
+                <div class="mb-3">
+                  <label class="form-label" for="soalModuleSelect">Pilih Modul dari Pustaka (Tanpa OCR Ulang)</label>
+                  <select class="form-select js-module-select" id="soalModuleSelect"></select>
+                </div>
+
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <label class="form-label" for="soalJenis">Jenis Asesmen / Judul Ujian</label>
+                    <select class="form-select" id="soalJenis">
+                      <option>Asesmen Sumatif Lingkup Materi</option>
+                      <option>Asesmen Formatif / Latihan Harian</option>
+                      <option>Penilaian Tengah Semester (PTS)</option>
+                      <option>Penilaian Akhir Semester (PAS)</option>
+                      <option>Kuis Evaluasi Pembelajaran</option>
+                    </select>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label" for="soalAlokasi">Alokasi Waktu</label>
+                    <input type="text" class="form-control" id="soalAlokasi" value="60 Menit" />
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label" for="soalMapel">Mata Pelajaran (kosong = otomatis)</label>
+                    <input type="text" class="form-control" id="soalMapel" placeholder="Otomatis dari isi modul" />
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label" for="soalTopik">Topik Materi (kosong = otomatis)</label>
+                    <input type="text" class="form-control" id="soalTopik" placeholder="Otomatis dari isi modul" />
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label" for="soalFase">Fase / Kelas</label>
+                    <input type="text" class="form-control" id="soalFase" value="Fase E / Kelas X" />
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label" for="soalKesulitan">Profil Tingkat Kesulitan</label>
+                    <select class="form-select" id="soalKesulitan">
+                      <option value="Proporsional (Mudah 30%, Sedang 50%, HOTS/Sukar 20%)">Proporsional (30% Mudah, 50% Sedang, 20% HOTS)</option>
+                      <option value="Dominan Mudah-Sedang (C1-C3) untuk latihan dasar">Dominan Mudah–Sedang (C1–C3)</option>
+                      <option value="Dominan HOTS / Penalaran (C4-C6) berbasis studi kasus">Dominan HOTS / Studi Kasus (C4–C6)</option>
+                    </select>
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label" for="soalJumlahPg">Jumlah Pilihan Ganda (0–30)</label>
+                    <input type="number" class="form-control" id="soalJumlahPg" value="10" min="0" max="30" />
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label" for="soalJumlahOpsi">Jumlah Opsi Jawaban</label>
+                    <select class="form-select" id="soalJumlahOpsi">
+                      <option value="4">4 Opsi (A–D, SD/SMP)</option>
+                      <option value="5">5 Opsi (A–E, SMA/SMK)</option>
+                    </select>
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label" for="soalJumlahUraian">Jumlah Soal Uraian (0–15)</label>
+                    <input type="number" class="form-control" id="soalJumlahUraian" value="5" min="0" max="15" />
+                  </div>
+                  <div class="col-12">
+                    <label class="form-label" for="soalOutName">Nama File Output (kosong = otomatis)</label>
+                    <input type="text" class="form-control" id="soalOutName" placeholder="Mis. Sumatif_Bab_1_Kelas_X" />
+                  </div>
+                </div>
+
+                <div class="mt-3">
+                  <button class="btn btn-link btn-sm text-decoration-none p-0 fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#soalRefCollapse">
+                    <i class="bi bi-plus-circle me-1"></i> Referensi Soal Lama / Catatan Khusus Guru (Opsional)
+                  </button>
+                  <div class="collapse mt-2" id="soalRefCollapse">
+                    <textarea class="form-control" id="soalRefLama" rows="3" placeholder="Tempel contoh soal lama atau instruksi khusus..."></textarea>
+                  </div>
+                </div>
+
+                <div class="d-flex flex-wrap align-items-center gap-3 mt-4">
+                  <button type="submit" id="generateSoalBtn" class="btn btn-primary px-4">
+                    <i class="bi bi-ui-checks-grid me-1"></i> Generate Bank Soal (.docx &amp; .xlsx)
+                  </button>
+                  <span id="soalGenStatus" class="small text-secondary"></span>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <div id="soalResultCard" class="card border-success d-none">
+            <div class="card-body">
+              <h5 class="h6 fw-bold text-success mb-1"><i class="bi bi-check-circle me-1"></i> Paket Bank Soal Siap Diunduh</h5>
+              <p id="soalResultMeta" class="small text-secondary mb-3"></p>
+              <div class="d-flex flex-wrap gap-2">
+                <a id="soalDownloadDocx" class="btn btn-success btn-sm" href="#" download><i class="bi bi-download me-1"></i>Unduh Word (.docx)</a>
+                <a id="soalDownloadXlsx" class="btn btn-outline-secondary btn-sm" href="#" download><i class="bi bi-file-earmark-excel me-1"></i>Unduh Excel (.xlsx)</a>
+                <button id="soalOpenEditorBtn" class="btn btn-outline-secondary btn-sm"><i class="bi bi-pencil-square me-1"></i>Pratinjau &amp; Edit Soal</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 4: GENERATOR PPT ==================== -->
+        <section id="tab-ppt" class="ws-section">
+          <div class="mb-4">
+            <h1 class="font-serif h3 fw-semibold mb-1">Generator Presentasi (.pptx &amp; .pdf)</h1>
+            <p class="text-secondary small mb-0">Ubah modul referensi menjadi dek slide 16:9 dengan kotak sorotan serta catatan pembicara (Speaker Notes).</p>
+          </div>
+
+          <div class="card kop-banner js-profile-banner mb-4">
+            <div class="card-body py-3 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+              <div>
+                <div class="text-uppercase fw-bold small text-primary js-banner-kicker" style="font-size:0.7rem;letter-spacing:0.06em;">Identitas &amp; Logo Cover Presentasi</div>
+                <div class="fw-semibold js-banner-school">Memuat profil...</div>
+                <div class="small text-secondary js-banner-teacher"></div>
+              </div>
+              <button type="button" class="btn btn-outline-secondary btn-sm js-banner-btn flex-shrink-0" onclick="openProfileSettings('ppt')">Ubah Identitas &amp; Logo</button>
+            </div>
+          </div>
+
+          <div class="card mb-4">
+            <div class="card-body p-4">
+              <form id="generatePptForm">
+                <div class="mb-3">
+                  <label class="form-label" for="pptModuleSelect">Pilih Modul dari Pustaka (Tanpa OCR Ulang)</label>
+                  <select class="form-select js-module-select" id="pptModuleSelect"></select>
+                </div>
+
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <label class="form-label" for="pptMapel">Mata Pelajaran (kosong = otomatis)</label>
+                    <input type="text" class="form-control" id="pptMapel" placeholder="Otomatis dari isi modul" />
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label" for="pptTopik">Topik / Fokus Materi (kosong = otomatis)</label>
+                    <input type="text" class="form-control" id="pptTopik" placeholder="Otomatis dari isi modul" />
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label" for="pptFase">Fase / Kelas</label>
+                    <input type="text" class="form-control" id="pptFase" value="Fase E / Kelas X" />
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label" for="pptGaya">Gaya Penyampaian</label>
+                    <select class="form-select" id="pptGaya">
+                      <option>Interaktif &amp; Komunikatif (cocok untuk diskusi kelas)</option>
+                      <option>Ringkas &amp; Terstruktur (cocok untuk pemaparan cepat)</option>
+                      <option>Berbasis Studi Kasus &amp; Praktik (cocok untuk SMK/PjBL)</option>
+                    </select>
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label" for="pptJumlahSlide">Total Slide (termasuk Cover, 5–16)</label>
+                    <input type="number" class="form-control" id="pptJumlahSlide" value="8" min="5" max="16" />
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label" for="pptTema">Tema Warna Slide</label>
+                    <select class="form-select" id="pptTema">
+                      <option value="navy">Biru Akademik (Navy)</option>
+                      <option value="emerald">Hijau Zamrud (Emerald)</option>
+                      <option value="dark">Modern Gelap (Dark Slate)</option>
+                    </select>
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label" for="pptOutName">Nama File Output (kosong = otomatis)</label>
+                    <input type="text" class="form-control" id="pptOutName" placeholder="Mis. PPT_Bab_1_Kelas_X" />
+                  </div>
+                </div>
+
+                <div class="d-flex flex-wrap align-items-center gap-3 mt-4">
+                  <button type="submit" id="generatePptBtn" class="btn btn-primary px-4">
+                    <i class="bi bi-easel2 me-1"></i> Generate Presentasi (.pptx &amp; .pdf)
+                  </button>
+                  <span id="pptGenStatus" class="small text-secondary"></span>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <div id="pptResultCard" class="card border-success d-none">
+            <div class="card-body">
+              <h5 class="h6 fw-bold text-success mb-1"><i class="bi bi-check-circle me-1"></i> Presentasi Siap Ditayangkan</h5>
+              <p id="pptResultMeta" class="small text-secondary mb-3"></p>
+              <div class="d-flex flex-wrap gap-2">
+                <a id="pptDownloadLink" class="btn btn-success btn-sm" href="#" download><i class="bi bi-download me-1"></i>Unduh PowerPoint (.pptx)</a>
+                <a id="pptDownloadPdfLink" class="btn btn-outline-secondary btn-sm" href="#" download><i class="bi bi-file-earmark-pdf me-1"></i>Unduh Slide PDF (.pdf)</a>
+                <button id="pptOpenEditorBtn" class="btn btn-outline-secondary btn-sm"><i class="bi bi-pencil-square me-1"></i>Pratinjau &amp; Edit Slide</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 5: PUSTAKA MODUL ==================== -->
+        <section id="tab-modules" class="ws-section">
+          <div class="mb-4">
+            <h1 class="font-serif h3 fw-semibold mb-1">Pustaka Modul &amp; Cache OCR</h1>
+            <p class="text-secondary small mb-0">Unggah bahan ajar sekali di sini (maks. 25 MB). Hasil ekstraksi siap dipakai ulang oleh seluruh generator.</p>
+          </div>
+
+          <div class="card mb-4">
+            <div class="card-header bg-transparent py-3 fw-semibold">Unggah Modul Baru</div>
+            <div class="card-body">
+              <form id="libraryUploadForm">
+                <div class="row g-3 align-items-end">
+                  <div class="col-md-6">
+                    <label class="form-label" for="libFile">File Modul (.pdf, .docx, .txt)</label>
+                    <input type="file" class="form-control" id="libFile" accept=".pdf,.docx,.txt" required />
+                  </div>
+                  <div class="col-6 col-md-2">
+                    <label class="form-label" for="libStart">Hal. Awal</label>
+                    <input type="number" class="form-control" id="libStart" value="1" min="1" />
+                  </div>
+                  <div class="col-6 col-md-2">
+                    <label class="form-label" for="libEnd">Hal. Akhir</label>
+                    <input type="number" class="form-control" id="libEnd" placeholder="Semua" min="1" />
+                  </div>
+                  <div class="col-md-2">
+                    <button type="submit" id="libUploadBtn" class="btn btn-primary w-100">Unggah</button>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="table-responsive">
+              <table class="table table-hover align-middle">
+                <thead>
+                  <tr>
+                    <th class="ps-3">Nama File</th>
+                    <th>Halaman</th>
+                    <th>Karakter</th>
+                    <th>Cuplikan Teks</th>
+                    <th class="text-end pe-3">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="modulesTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 6: RIWAYAT & EDITOR ==================== -->
+        <section id="tab-history" class="ws-section">
+          <div class="mb-4">
+            <h1 class="font-serif h3 fw-semibold mb-1">Riwayat Dokumen &amp; Editor Cepat</h1>
+            <p class="text-secondary small mb-0">Cari arsip berdasarkan judul atau mapel, filter jenis dokumen, lalu sunting dan render ulang tanpa memanggil AI.</p>
+          </div>
+
+          <div class="card mb-4">
+            <div class="card-header bg-transparent py-3 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+              <div class="btn-group btn-group-sm" role="group" id="historyFilterPills">
+                <button type="button" class="btn btn-primary" data-filter="all" onclick="setHistoryFilter('all', this)">Semua</button>
+                <button type="button" class="btn btn-outline-secondary" data-filter="rpp" onclick="setHistoryFilter('rpp', this)">RPP</button>
+                <button type="button" class="btn btn-outline-secondary" data-filter="soal" onclick="setHistoryFilter('soal', this)">Bank Soal</button>
+                <button type="button" class="btn btn-outline-secondary" data-filter="ppt" onclick="setHistoryFilter('ppt', this)">PPT</button>
+                <button type="button" class="btn btn-outline-secondary" data-filter="paket" onclick="setHistoryFilter('paket', this)">Paket ZIP</button>
+              </div>
+              <div class="input-group input-group-sm" style="max-width:280px;">
+                <span class="input-group-text bg-transparent"><i class="bi bi-search"></i></span>
+                <input type="search" id="historySearchInput" class="form-control" placeholder="Cari judul, mapel, kelas..." oninput="renderDocumentsTable()" />
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table class="table table-hover align-middle">
+                <thead>
+                  <tr>
+                    <th class="ps-3">Jenis</th>
+                    <th>Topik / Judul</th>
+                    <th>Mapel &amp; Kelas</th>
+                    <th>Model AI</th>
+                    <th class="text-end pe-3">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="docsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Editor RPP -->
+          <div id="editorRppCard" class="card d-none mb-4">
+            <div class="card-header bg-transparent py-3 d-flex justify-content-between align-items-center">
+              <span class="fw-semibold">Editor RPP — <span id="editorRppBadge" class="text-secondary fw-normal mono-text"></span></span>
+              <button class="btn-close" onclick="document.getElementById('editorRppCard').classList.add('d-none')"></button>
+            </div>
+            <div class="card-body">
+              <div class="row g-3 mb-3">
+                <div class="col-md-6"><label class="form-label">Mata Pelajaran</label><input type="text" class="form-control" id="edMapel" /></div>
+                <div class="col-md-6"><label class="form-label">Topik Materi</label><input type="text" class="form-control" id="edTopik" /></div>
+              </div>
+              <div class="mb-3"><label class="form-label">Capaian Pembelajaran</label><textarea class="form-control" id="edCP" rows="3"></textarea></div>
+              <div class="mb-3"><label class="form-label">Tujuan Pembelajaran (1 poin per baris)</label><textarea class="form-control" id="edTP" rows="4"></textarea></div>
+              <div class="mb-3"><label class="form-label">Pemahaman Bermakna</label><textarea class="form-control" id="edBermakna" rows="2"></textarea></div>
+              <div class="mb-3"><label class="form-label">Ringkasan Materi (Lampiran)</label><textarea class="form-control" id="edRingkasan" rows="5"></textarea></div>
+              <div class="mb-4"><label class="form-label">Tugas LKPD (1 soal/instruksi per baris)</label><textarea class="form-control" id="edLKPD" rows="4"></textarea></div>
+              <div class="d-flex flex-wrap gap-2">
+                <button class="btn btn-primary btn-sm" id="saveRppEditBtn" onclick="saveEditedRpp()">Simpan &amp; Render Ulang .docx</button>
+                <a id="edRppDownloadLink" class="btn btn-success btn-sm" href="#" download>Unduh Word (.docx)</a>
+                <button class="btn btn-outline-secondary btn-sm" onclick="document.getElementById('editorRppCard').classList.add('d-none')">Tutup</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Editor Bank Soal -->
+          <div id="editorSoalCard" class="card d-none mb-4">
+            <div class="card-header bg-transparent py-3 d-flex justify-content-between align-items-center">
+              <span class="fw-semibold">Editor Bank Soal — <span id="editorSoalBadge" class="text-secondary fw-normal mono-text"></span></span>
+              <button class="btn-close" onclick="document.getElementById('editorSoalCard').classList.add('d-none')"></button>
+            </div>
+            <div class="card-body">
+              <div class="row g-3 mb-3">
+                <div class="col-md-6"><label class="form-label">Mata Pelajaran</label><input type="text" class="form-control" id="edSoalMapel" /></div>
+                <div class="col-md-6"><label class="form-label">Topik Materi</label><input type="text" class="form-control" id="edSoalTopik" /></div>
+              </div>
+              <div id="edSoalItemsContainer"></div>
+              <div class="d-flex flex-wrap gap-2 mt-3">
+                <button class="btn btn-primary btn-sm" id="saveSoalEditBtn" onclick="saveEditedSoal()">Simpan &amp; Render Ulang (.docx &amp; .xlsx)</button>
+                <a id="edSoalDownloadDocx" class="btn btn-success btn-sm" href="#" download>Unduh Word (.docx)</a>
+                <a id="edSoalDownloadXlsx" class="btn btn-outline-secondary btn-sm" href="#" download>Unduh Excel (.xlsx)</a>
+                <button class="btn btn-outline-secondary btn-sm" onclick="document.getElementById('editorSoalCard').classList.add('d-none')">Tutup</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Editor PPT -->
+          <div id="editorPptCard" class="card d-none mb-4">
+            <div class="card-header bg-transparent py-3 d-flex justify-content-between align-items-center">
+              <span class="fw-semibold">Editor Slide Presentasi — <span id="editorPptBadge" class="text-secondary fw-normal mono-text"></span></span>
+              <button class="btn-close" onclick="document.getElementById('editorPptCard').classList.add('d-none')"></button>
+            </div>
+            <div class="card-body">
+              <div class="row g-3 mb-3">
+                <div class="col-md-4"><label class="form-label">Judul Presentasi (Cover)</label><input type="text" class="form-control" id="edPptJudul" /></div>
+                <div class="col-md-4"><label class="form-label">Subjudul (Cover)</label><input type="text" class="form-control" id="edPptSubjudul" /></div>
+                <div class="col-md-4">
+                  <label class="form-label">Tema Warna</label>
+                  <select class="form-select" id="edPptTema">
+                    <option value="navy">Biru Akademik (Navy)</option>
+                    <option value="emerald">Hijau Zamrud (Emerald)</option>
+                    <option value="dark">Modern Gelap (Dark)</option>
+                  </select>
+                </div>
+              </div>
+              <div id="edPptSlidesContainer"></div>
+              <div class="d-flex flex-wrap gap-2 mt-3">
+                <button class="btn btn-primary btn-sm" id="savePptEditBtn" onclick="saveEditedPpt()">Simpan &amp; Render Ulang (.pptx &amp; .pdf)</button>
+                <a id="edPptDownloadLink" class="btn btn-success btn-sm" href="#" download>Unduh PowerPoint (.pptx)</a>
+                <a id="edPptDownloadPdfLink" class="btn btn-outline-secondary btn-sm" href="#" download>Unduh Slide PDF (.pdf)</a>
+                <button class="btn btn-outline-secondary btn-sm" onclick="document.getElementById('editorPptCard').classList.add('d-none')">Tutup</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 7: PROFIL & KOP SURAT ==================== -->
+        <section id="tab-profile" class="ws-section">
+          <div class="mb-4">
+            <h1 class="font-serif h3 fw-semibold mb-1">Pengaturan Profil Guru &amp; Kop Surat</h1>
+            <p class="text-secondary small mb-0">Tersimpan khusus di akun Anda. Otomatis tertanam pada kop atas, tabel identitas, cover PPT, dan tanda tangan.</p>
+          </div>
+
+          <div class="card">
+            <div class="card-body p-4">
+              <form id="profileForm">
+                <div class="row g-3">
+                  <div class="col-md-6"><label class="form-label">Instansi / Dinas / Yayasan (opsional)</label><input type="text" class="form-control" id="profInstansi" placeholder="DINAS PENDIDIKAN KOTA BEKASI" /></div>
+                  <div class="col-md-6"><label class="form-label">Nama Satuan Pendidikan / Sekolah *</label><input type="text" class="form-control" id="profSekolah" required placeholder="SMA Negeri 1 ..." /></div>
+                  <div class="col-md-6"><label class="form-label">Alamat Lengkap Sekolah</label><input type="text" class="form-control" id="profAlamat" placeholder="Jl. Pendidikan No. 1 ..." /></div>
+                  <div class="col-md-6"><label class="form-label">Kontak (Telp / Email / Website)</label><input type="text" class="form-control" id="profKontak" placeholder="Telp. (021) ... | info@sekolah.sch.id" /></div>
+                  <div class="col-md-6"><label class="form-label">Nama Lengkap Penyusun + Gelar *</label><input type="text" class="form-control" id="profPenyusun" required /></div>
+                  <div class="col-md-6"><label class="form-label">NIP / NUPTK Penyusun</label><input type="text" class="form-control" id="profNipPenyusun" /></div>
+                  <div class="col-md-6"><label class="form-label">Nama Kepala Sekolah + Gelar</label><input type="text" class="form-control" id="profKepsek" /></div>
+                  <div class="col-md-6"><label class="form-label">NIP Kepala Sekolah</label><input type="text" class="form-control" id="profNipKepsek" /></div>
+                  <div class="col-md-6"><label class="form-label">Kota / Kabupaten</label><input type="text" class="form-control" id="profKota" value="Bekasi" /></div>
+                  <div class="col-md-6"><label class="form-label">Tahun Pelajaran</label><input type="text" class="form-control" id="profTahun" value="2026/2027" /></div>
+                  <div class="col-md-6">
+                    <label class="form-label">Logo Kiri (PNG/JPG, maks. 3 MB) — <span id="logoKiriStatus" class="text-secondary fw-normal">Belum ada</span></label>
+                    <input type="file" class="form-control" id="profLogoKiri" accept=".png,.jpg,.jpeg" />
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">Logo Kanan (PNG/JPG, maks. 3 MB) — <span id="logoKananStatus" class="text-secondary fw-normal">Belum ada</span></label>
+                    <input type="file" class="form-control" id="profLogoKanan" accept=".png,.jpg,.jpeg" />
+                  </div>
+                </div>
+                <div class="d-flex flex-wrap gap-2 mt-4">
+                  <button type="submit" class="btn btn-primary px-4">Simpan Profil &amp; Kop Surat</button>
+                  <button type="button" class="btn btn-outline-secondary" onclick="switchTab(returnTabAfterProfileSave || 'dashboard')">Kembali</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Toast Notification (Bottom-Right) -->
+  <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index:1080;">
+    <div id="appToast" class="toast align-items-center border-0 shadow" role="alert" aria-live="assertive" aria-atomic="true">
+      <div class="d-flex">
+        <div class="toast-body small fw-medium" id="appToastBody"></div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Tutup"></button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

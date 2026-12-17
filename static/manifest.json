@@ -1,0 +1,17 @@
+{
+  "name": "Guru AI — Workspace Perangkat Ajar",
+  "short_name": "Guru AI",
+  "description": "Generator Modul Ajar / RPP, Bank Soal, dan PPT berbasis Kurikulum Merdeka",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0F172A",
+  "theme_color": "#1B365D",
+  "icons": [
+    {
+      "src": "/static/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
