@@ -18,7 +18,7 @@ RUN pip install --no-cache-dir --upgrade pip \
 
 COPY . .
 
-RUN mkdir -p data output config/logos templates
+RUN mkdir -p data output config/logos templates storage
 
 EXPOSE 8000
 

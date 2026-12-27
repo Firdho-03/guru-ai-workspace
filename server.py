@@ -12,7 +12,7 @@ from fastapi.staticfiles import StaticFiles  # noqa: E402
 import config  # noqa: E402
 import database as db  # noqa: E402
 from buat_template import create_starter_template  # noqa: E402
-from config import APP_VERSION, LOGO_BASE_DIR, MAX_JSON_BYTES, TEMPLATE_PATH  # noqa: E402
+from config import APP_VERSION, LOGO_BASE_DIR, MAX_JSON_BYTES, OUTPUT_BASE_DIR, TEMPLATE_PATH  # noqa: E402
 from routers import (  # noqa: E402
     auth as auth_router,
     documents as documents_router,
@@ -79,7 +79,7 @@ async def limit_json_body(request: Request, call_next):
 
 
 os.makedirs("static", exist_ok=True)
-os.makedirs("output", exist_ok=True)
+os.makedirs(OUTPUT_BASE_DIR, exist_ok=True)
 os.makedirs(LOGO_BASE_DIR, exist_ok=True)
 db.init_db()
 if not os.path.exists(TEMPLATE_PATH):

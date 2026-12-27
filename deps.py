@@ -12,7 +12,7 @@ from fastapi import HTTPException, Request, Response, UploadFile
 import config
 import database as db
 import rate_limit
-from config import BULAN_ID, LOGO_BASE_DIR, SESSION_COOKIE_NAME
+from config import BULAN_ID, LOGO_BASE_DIR, OUTPUT_BASE_DIR, SESSION_COOKIE_NAME
 from exporter import sanitize_filename
 from ppt_schemas import DeckPresentasi
 from schemas import ModulAjarRPP
@@ -71,7 +71,7 @@ def _require_complete_profile(user: dict) -> dict:
 
 
 def _user_output_dir(user_id: int) -> str:
-    path = os.path.join("output", f"user_{user_id}")
+    path = os.path.join(OUTPUT_BASE_DIR, f"user_{user_id}")
     os.makedirs(path, exist_ok=True)
     return path
 

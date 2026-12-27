@@ -4,7 +4,7 @@ import os
 import sqlite3
 from typing import List, Optional
 
-DB_PATH = os.path.join("data", "guru_ai.db")
+from config import DB_PATH  # noqa: E402
 
 
 def _connect() -> sqlite3.Connection:

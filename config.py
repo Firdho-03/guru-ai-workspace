@@ -1,8 +1,14 @@
 import os
 
 APP_VERSION = "1.0.0"
-TEMPLATE_PATH = "templates/template_rpp.docx"
-LOGO_BASE_DIR = os.path.join("config", "logos")
+# Semua berkas yang ditulis aplikasi (database, output, logo, template) berada di bawah STORAGE_DIR.
+# Di Render, arahkan ke persistent disk, misal /app/storage.
+STORAGE_DIR = os.getenv("STORAGE_DIR", ".").strip() or "."
+DATA_DIR = os.path.join(STORAGE_DIR, "data")
+DB_PATH = os.path.join(DATA_DIR, "guru_ai.db")
+OUTPUT_BASE_DIR = os.path.join(STORAGE_DIR, "output")
+TEMPLATE_PATH = os.path.join(STORAGE_DIR, "templates", "template_rpp.docx")
+LOGO_BASE_DIR = os.path.join(STORAGE_DIR, "config", "logos")
 SESSION_COOKIE_NAME = "guru_ai_session"
 
 MAX_MODULE_BYTES = 25 * 1024 * 1024  # 25 MB
@@ -70,4 +76,10 @@ def reset_password_hours() -> int:
 
 
 def app_base_url() -> str:
-    return os.getenv("APP_BASE_URL", "http://127.0.0.1:8000").strip().rstrip("/")
+    raw = os.getenv("APP_BASE_URL", "").strip()
+    if not raw:
+        # Render mengisi RENDER_EXTERNAL_URL dengan alamat publik layanan.
+        raw = os.getenv("RENDER_EXTERNAL_URL", "").strip()
+    if not raw:
+        raw = "http://127.0.0.1:8000"
+    return raw.rstrip("/")

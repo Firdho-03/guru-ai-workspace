@@ -1,0 +1,61 @@
+# Blueprint Render untuk Guru AI Workspace.
+# Cara pakai: dashboard.render.com -> New + -> Blueprint -> pilih repo ini.
+services:
+  - type: web
+    name: guru-ai-workspace
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /
+    autoDeploy: true
+    envVars:
+      - key: STORAGE_DIR
+        value: /app/storage
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: ENABLE_API_DOCS
+        value: "false"
+      - key: REGISTRATION_MODE
+        value: invite
+      - key: REGISTRATION_INVITE_CODE
+        generateValue: true
+      - key: RATE_LIMIT_ENABLED
+        value: "true"
+      - key: AI_CACHE_ENABLED
+        value: "true"
+      - key: MAX_DOCUMENTS_PER_USER
+        value: "100"
+      - key: MAX_GENERATE_PER_DAY
+        value: "100"
+      - key: MAX_MODULE_TEXT_CHARS
+        value: "60000"
+      - key: SHARE_EXPIRE_DAYS
+        value: "7"
+      - key: RESET_PASSWORD_HOURS
+        value: "1"
+      # Isi di Render Dashboard -> Environment (biarkan kosong = fitur terkait mati).
+      - key: GROQ_API_KEY
+        sync: false
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: DEEPSEEK_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+      # Opsional: isi dengan URL publik https://<nama-layanan>.onrender.com bila
+      # tautan berbagi/reset password tidak otomatis memakai RENDER_EXTERNAL_URL.
+      - key: APP_BASE_URL
+        sync: false
+    # Penyimpanan permanen (database SQLite, output, logo, template) hanya tersedia
+    # di paket berbayar. Upgrade layanan ke Starter, lalu hapus tanda # pada blok disk
+    # dan ubah plan menjadi starter agar data tidak hilang saat restart/redeploy.
+    # disk:
+    #   name: guru-ai-storage
+    #   mountPath: /app/storage
+    #   sizeGB: 1
