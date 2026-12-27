@@ -25,5 +25,7 @@ Aplikasi web berbasis **FastAPI** dan **PWA** untuk menyusun perangkat ajar Kuri
 4. Jalankan server: uvicorn server:app --reload
 5. Buka http://127.0.0.1:8000 di browser.
 
-## Deploy ke Render
-Repo ini berisi `render.yaml` dan `Dockerfile`. Langkah lengkap dan daftar secrets ada di [docs/DEPLOY_RENDER.md](docs/DEPLOY_RENDER.md).
+## Deploy
+Repo ini berisi `Dockerfile` dan `render.yaml`.
+- Tanpa kartu: deploy ke Railway. Lihat [docs/DEPLOY_RAILWAY.md](docs/DEPLOY_RAILWAY.md).
+- Dengan Render: lihat [docs/DEPLOY_RENDER.md](docs/DEPLOY_RENDER.md).

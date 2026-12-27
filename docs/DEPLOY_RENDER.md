@@ -2,6 +2,8 @@
 
 Repo ini sudah punya `Dockerfile` dan `render.yaml`, jadi Render bisa membangun dan menjalankan backend FastAPI tanpa langkah manual.
 
+> Render kadang meminta kartu untuk verifikasi identitas. Bila tidak punya kartu, pakai Railway: lihat [DEPLOY_RAILWAY.md](DEPLOY_RAILWAY.md).
+
 ## Langkah
 
 1. Masuk ke https://dashboard.render.com dengan akun GitHub yang punya repo `Firdho-03/guru-ai-workspace`.

@@ -81,5 +81,10 @@ def app_base_url() -> str:
         # Render mengisi RENDER_EXTERNAL_URL dengan alamat publik layanan.
         raw = os.getenv("RENDER_EXTERNAL_URL", "").strip()
     if not raw:
+        # Railway mengisi RAILWAY_PUBLIC_DOMAIN (tanpa skema).
+        domain = os.getenv("RAILWAY_PUBLIC_DOMAIN", "").strip()
+        if domain:
+            raw = domain if domain.startswith("http") else f"https://{domain}"
+    if not raw:
         raw = "http://127.0.0.1:8000"
     return raw.rstrip("/")
