@@ -13,8 +13,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
   <!-- Bootstrap 5.3 + Bootstrap Icons -->
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" integrity="sha384-XGjxtQfXaH2tnPFa9x+ruJTuLE3Aa6LhHSWRr1XeTyhezb4abCG4ccI5AkVDxqC+" crossorigin="anonymous" />
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
@@ -230,6 +230,9 @@
               <input type="password" class="form-control" id="loginPassword" required placeholder="Masukkan password" autocomplete="current-password" />
             </div>
             <button type="submit" id="loginSubmitBtn" class="btn btn-primary w-100 py-2">Masuk</button>
+            <div class="text-center mt-3">
+              <a href="#" class="small text-secondary" onclick="event.preventDefault(); forgotPassword()">Lupa password?</a>
+            </div>
           </form>
 
           <form id="registerForm" class="d-none">
@@ -241,9 +244,13 @@
               <label class="form-label" for="regEmail">Email</label>
               <input type="email" class="form-control" id="regEmail" required placeholder="guru@sekolah.sch.id" autocomplete="email" />
             </div>
-            <div class="mb-4">
+            <div class="mb-3">
               <label class="form-label" for="regPassword">Password (minimal 6 karakter)</label>
               <input type="password" class="form-control" id="regPassword" required minlength="6" placeholder="Buat password aman" autocomplete="new-password" />
+            </div>
+            <div class="mb-4">
+              <label class="form-label" for="regInvite">Kode Undangan <span class="text-secondary fw-normal">(jika diperlukan)</span></label>
+              <input type="text" class="form-control" id="regInvite" placeholder="Masukkan kode undangan dari pengelola" autocomplete="off" />
             </div>
             <button type="submit" id="regSubmitBtn" class="btn btn-primary w-100 py-2">Buat Akun &amp; Masuk</button>
           </form>
@@ -276,6 +283,10 @@
         <button class="ws-nav-link" data-tab="paket" onclick="switchTab('paket')">
           <span class="d-flex align-items-center gap-2"><i class="bi bi-box-seam"></i> Paket Ajar 1-Klik</span>
           <span class="badge text-bg-primary">ZIP</span>
+        </button>
+        <button class="ws-nav-link" data-tab="semester" onclick="switchTab('semester')">
+          <span class="d-flex align-items-center gap-2"><i class="bi bi-calendar3"></i> Semester (ATP–Rapor)</span>
+          <span class="badge text-bg-success">BARU</span>
         </button>
 
         <div class="ws-nav-group">Generator Satuan</div>
@@ -766,6 +777,7 @@
               <p id="rppResultMeta" class="small text-secondary mb-3"></p>
               <div class="d-flex flex-wrap gap-2">
                 <a id="rppDownloadLink" class="btn btn-success btn-sm" href="#" download><i class="bi bi-download me-1"></i>Unduh Word (.docx)</a>
+                <a id="rppDownloadPdfLink" class="btn btn-outline-secondary btn-sm d-none" href="#" download><i class="bi bi-file-earmark-pdf me-1"></i>Unduh PDF (.pdf)</a>
                 <button id="rppOpenEditorBtn" class="btn btn-outline-secondary btn-sm"><i class="bi bi-pencil-square me-1"></i>Pratinjau &amp; Edit Isi RPP</button>
               </div>
             </div>
@@ -974,6 +986,284 @@
           </div>
         </section>
 
+        <!-- ==================== TAB: SATU SEMESTER ==================== -->
+        <section id="tab-semester" class="ws-section">
+          <div class="card kop-banner js-profile-banner sem-hero mb-4">
+            <div class="sem-hero-body">
+              <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-start gap-3">
+                <div>
+                  <span class="sem-kicker">Alur Satu Semester</span>
+                  <h1 class="font-serif h3 fw-semibold mb-1">Dari Kalender sampai Rapor</h1>
+                  <p class="text-secondary small mb-0">Susun ATP, Prota, dan Promes dari kalender pendidikan, lalu kelola siswa, absensi, nilai, dan rapor dalam satu alur.</p>
+                </div>
+                <button type="button" class="btn btn-outline-secondary btn-sm js-banner-btn flex-shrink-0" onclick="openProfileSettings('semester')">Ubah Identitas</button>
+              </div>
+              <div class="sem-banner-line">
+                <span class="fw-semibold small js-banner-school">Memuat profil...</span>
+                <span class="text-secondary js-banner-teacher" style="font-size:0.78rem;"></span>
+              </div>
+            </div>
+            <div class="sem-steps">
+              <button type="button" class="sem-step" onclick="scrollToSemStep('sem-calendar')"><span>1</span>Kalender</button>
+              <button type="button" class="sem-step" onclick="scrollToSemStep('sem-planning')"><span>2</span>ATP / Prota / Promes</button>
+              <button type="button" class="sem-step" onclick="scrollToSemStep('sem-paket')"><span>3</span>Paket Semester</button>
+              <button type="button" class="sem-step" onclick="scrollToSemStep('sem-siswa')"><span>4</span>Siswa</button>
+              <button type="button" class="sem-step" onclick="scrollToSemStep('sem-absensi')"><span>5</span>Absensi</button>
+              <button type="button" class="sem-step" onclick="scrollToSemStep('sem-nilai')"><span>6</span>Nilai</button>
+              <button type="button" class="sem-step" onclick="scrollToSemStep('sem-rapor')"><span>7</span>Rapor</button>
+            </div>
+          </div>
+
+          <!-- Kalender Pendidikan -->
+          <div id="sem-calendar" class="card sem-card mb-4">
+            <div class="card-header">
+              <div class="sem-card-head">
+                <span class="sem-num">1</span>
+                <div><div class="sem-card-title">Kalender Pendidikan</div><div class="sem-card-sub">Atur rentang semester dan hari libur untuk menghitung minggu efektif.</div></div>
+              </div>
+            </div>
+            <div class="card-body">
+              <form id="calendarForm">
+                <div class="row g-3">
+                  <div class="col-md-3"><label class="form-label" for="calTahun">Tahun Pelajaran</label><input type="text" class="form-control" id="calTahun" placeholder="2026/2027" /></div>
+                  <div class="col-md-2"><label class="form-label" for="calSemester">Semester</label><select class="form-select" id="calSemester"><option value="1">1 (Ganjil)</option><option value="2">2 (Genap)</option></select></div>
+                  <div class="col-md-3"><label class="form-label" for="calStart">Tanggal Mulai</label><input type="date" class="form-control" id="calStart" required /></div>
+                  <div class="col-md-4"><label class="form-label" for="calEnd">Tanggal Selesai</label><input type="date" class="form-control" id="calEnd" required /></div>
+                  <div class="col-12">
+                    <label class="form-label" for="calHolidays">Hari Libur (satu per baris: YYYY-MM-DD, Keterangan)</label>
+                    <textarea class="form-control" id="calHolidays" rows="2" placeholder="2026-08-17, HUT RI"></textarea>
+                  </div>
+                </div>
+                <div class="d-flex flex-wrap align-items-center gap-3 mt-3">
+                  <button type="submit" class="btn btn-primary" id="saveCalendarBtn"><i class="bi bi-save me-1"></i>Simpan Kalender</button>
+                  <span id="calendarSummary" class="small text-secondary"></span>
+                </div>
+              </form>
+              <div class="table-responsive sem-table-wrap mt-3">
+                <table class="table table-sm align-middle mb-0">
+                  <thead><tr><th>Minggu</th><th>Mulai</th><th>Selesai</th><th>Hari Efektif</th><th>Libur</th></tr></thead>
+                  <tbody id="calendarWeeksBody"><tr><td colspan="5" class="sem-empty">Belum ada kalender tersimpan.</td></tr></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Perencanaan Semester -->
+          <div id="sem-planning" class="card sem-card mb-4">
+            <div class="card-header">
+              <div class="sem-card-head">
+                <span class="sem-num">2</span>
+                <div><div class="sem-card-title">Perencanaan Semester (ATP, Prota, Promes)</div><div class="sem-card-sub">Disusun otomatis dari CP, topik, dan kalender. Hasil DOCX + XLSX.</div></div>
+              </div>
+            </div>
+            <div class="card-body">
+              <form id="planningForm">
+                <div class="row g-3">
+                  <div class="col-md-6"><label class="form-label" for="planModuleSelect">Modul Referensi (opsional)</label><select class="form-select js-module-select" id="planModuleSelect"></select></div>
+                  <div class="col-md-3"><label class="form-label" for="planMapel">Mata Pelajaran</label><input type="text" class="form-control" id="planMapel" placeholder="Matematika" /></div>
+                  <div class="col-md-3"><label class="form-label" for="planFase">Fase / Kelas</label><input type="text" class="form-control" id="planFase" value="Fase E / Kelas X" /></div>
+                  <div class="col-md-2"><label class="form-label" for="planSemester">Semester</label><select class="form-select" id="planSemester"><option value="1">1 (Ganjil)</option><option value="2">2 (Genap)</option></select></div>
+                  <div class="col-md-3"><label class="form-label" for="planTahun">Tahun Pelajaran</label><input type="text" class="form-control" id="planTahun" placeholder="2026/2027" /></div>
+                  <div class="col-md-3"><label class="form-label" for="planJp">JP per Topik</label><input type="number" class="form-control" id="planJp" value="4" min="1" max="40" /></div>
+                  <div class="col-md-4"><label class="form-label" for="planOutName">Nama File (opsional)</label><input type="text" class="form-control" id="planOutName" placeholder="Mis. Perencanaan_MTK_Sem1" /></div>
+                  <div class="col-md-6"><label class="form-label" for="planTopik">Daftar Topik (satu per baris; kosong = dari modul)</label><textarea class="form-control" id="planTopik" rows="3" placeholder="Persamaan Linear&#10;Sistem Persamaan"></textarea></div>
+                  <div class="col-md-6"><label class="form-label" for="planCp">Capaian Pembelajaran (CP)</label><textarea class="form-control" id="planCp" rows="3" placeholder="Peserta didik mampu ..."></textarea></div>
+                </div>
+                <div class="d-flex flex-wrap align-items-center gap-3 mt-3">
+                  <button type="submit" class="btn btn-primary" id="generatePlanningBtn"><i class="bi bi-magic me-1"></i>Susun ATP, Prota &amp; Promes</button>
+                  <span id="planningStatus" class="small text-secondary"></span>
+                </div>
+              </form>
+              <div id="planningResultCard" class="sem-result d-none">
+                <div class="sem-result-title"><i class="bi bi-check-circle me-1"></i>Perencanaan Siap Diunduh</div>
+                <p id="planningResultMeta" class="small text-secondary mb-2"></p>
+                <div class="d-flex flex-wrap gap-2">
+                  <a id="planAtpDocx" class="btn btn-success btn-sm" href="#" download>ATP (.docx)</a>
+                  <a id="planAtpXlsx" class="btn btn-outline-secondary btn-sm" href="#" download>ATP (.xlsx)</a>
+                  <a id="planProtaDocx" class="btn btn-success btn-sm" href="#" download>Prota (.docx)</a>
+                  <a id="planProtaXlsx" class="btn btn-outline-secondary btn-sm" href="#" download>Prota (.xlsx)</a>
+                  <a id="planPromesDocx" class="btn btn-success btn-sm" href="#" download>Promes (.docx)</a>
+                  <a id="planPromesXlsx" class="btn btn-outline-secondary btn-sm" href="#" download>Promes (.xlsx)</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Paket Satu Semester -->
+          <div id="sem-paket" class="card sem-card mb-4">
+            <div class="card-header">
+              <div class="sem-card-head">
+                <span class="sem-num">3</span>
+                <div><div class="sem-card-title">Paket Satu Semester 1-Klik</div><div class="sem-card-sub">Sekali proses: ATP, Prota, Promes + RPP, Bank Soal, dan PPT dalam satu ZIP.</div></div>
+              </div>
+            </div>
+            <div class="card-body">
+              <form id="semesterPaketForm">
+                <div class="row g-3">
+                  <div class="col-md-6"><label class="form-label" for="semPaketModule">Modul Referensi *</label><select class="form-select js-module-select" id="semPaketModule"></select></div>
+                  <div class="col-md-3"><label class="form-label" for="semPaketMapel">Mata Pelajaran</label><input type="text" class="form-control" id="semPaketMapel" /></div>
+                  <div class="col-md-3"><label class="form-label" for="semPaketFase">Fase / Kelas</label><input type="text" class="form-control" id="semPaketFase" value="Fase E / Kelas X" /></div>
+                  <div class="col-md-2"><label class="form-label" for="semPaketSemester">Semester</label><select class="form-select" id="semPaketSemester"><option value="1">1</option><option value="2">2</option></select></div>
+                  <div class="col-md-2"><label class="form-label" for="semPaketPg">Soal PG</label><input type="number" class="form-control" id="semPaketPg" value="10" min="0" max="30" /></div>
+                  <div class="col-md-2"><label class="form-label" for="semPaketUraian">Uraian</label><input type="number" class="form-control" id="semPaketUraian" value="5" min="0" max="15" /></div>
+                  <div class="col-md-2"><label class="form-label" for="semPaketSlide">Slide</label><input type="number" class="form-control" id="semPaketSlide" value="8" min="5" max="16" /></div>
+                  <div class="col-md-4"><label class="form-label" for="semPaketTema">Tema Slide</label><select class="form-select" id="semPaketTema"><option value="navy">Navy</option><option value="emerald">Emerald</option><option value="dark">Dark</option></select></div>
+                  <div class="col-md-6"><label class="form-label" for="semPaketTopik">Topik (satu per baris; kosong = dari modul)</label><textarea class="form-control" id="semPaketTopik" rows="2"></textarea></div>
+                  <div class="col-md-6"><label class="form-label" for="semPaketCp">Capaian Pembelajaran (opsional)</label><textarea class="form-control" id="semPaketCp" rows="2"></textarea></div>
+                </div>
+                <div class="d-flex flex-wrap align-items-center gap-3 mt-3">
+                  <button type="submit" class="btn btn-primary" id="semesterPaketBtn"><i class="bi bi-box-seam me-1"></i>Buat Paket Satu Semester (.zip)</button>
+                  <span id="semesterPaketStatus" class="small text-secondary"></span>
+                </div>
+              </form>
+              <div id="semesterPaketResultCard" class="sem-result d-none">
+                <div class="sem-result-title"><i class="bi bi-check-circle me-1"></i>Paket Semester Siap Diunduh</div>
+                <p id="semesterPaketMeta" class="small text-secondary mb-2"></p>
+                <a id="semesterPaketZip" class="btn btn-success btn-sm" href="#" download>Unduh ZIP Paket Semester</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Data Siswa -->
+          <div id="sem-siswa" class="card sem-card mb-4">
+            <div class="card-header">
+              <div class="sem-card-head">
+                <span class="sem-num">4</span>
+                <div><div class="sem-card-title">Data Siswa</div><div class="sem-card-sub">Impor cepat atau tambah satu per satu. Siswa dipakai untuk absensi, nilai, dan rapor.</div></div>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                  <label class="form-label" for="studentImportText">Impor Cepat (satu siswa per baris: NIS,Nama,Kelas,JK)</label>
+                  <textarea class="form-control" id="studentImportText" rows="3" placeholder="1001,Ani Putri,X IPA 1,P&#10;1002,Budi Santoso,X IPA 1,L"></textarea>
+                  <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
+                    <button type="button" class="btn btn-outline-primary btn-sm" id="importStudentsBtn" onclick="importStudents()">Impor Teks</button>
+                    <a class="btn btn-link btn-sm px-0" href="/api/students/import-template" download>Unduh Template XLSX</a>
+                  </div>
+                  <label class="form-label mt-2" for="studentImportFile">Atau impor dari file (.xlsx, .csv, .txt)</label>
+                  <div class="d-flex flex-wrap align-items-center gap-2">
+                    <input type="file" class="form-control form-control-sm" id="studentImportFile" accept=".xlsx,.csv,.txt" style="max-width:250px;" />
+                    <button type="button" class="btn btn-outline-primary btn-sm" id="importStudentsFileBtn" onclick="importStudentsFile()">Impor File</button>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Tambah Satu Siswa</label>
+                  <div class="row g-2">
+                    <div class="col-4"><input type="text" class="form-control form-control-sm" id="studentNis" placeholder="NIS" /></div>
+                    <div class="col-8"><input type="text" class="form-control form-control-sm" id="studentNama" placeholder="Nama lengkap" /></div>
+                    <div class="col-5"><input type="text" class="form-control form-control-sm" id="studentKelas" placeholder="Kelas" /></div>
+                    <div class="col-3"><select class="form-select form-select-sm" id="studentJk"><option value="">JK</option><option value="P">P</option><option value="L">L</option></select></div>
+                    <div class="col-4"><button type="button" class="btn btn-primary btn-sm w-100" id="addStudentBtn" onclick="addStudent()">Tambah</button></div>
+                  </div>
+                </div>
+              </div>
+              <div class="table-responsive sem-table-wrap">
+                <table class="table table-sm align-middle mb-0">
+                  <thead><tr><th>NIS</th><th>Nama</th><th>Kelas</th><th>JK</th><th class="text-end pe-2">Aksi</th></tr></thead>
+                  <tbody id="studentsTableBody"><tr><td colspan="5" class="sem-empty">Memuat siswa...</td></tr></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Absensi -->
+          <div id="sem-absensi" class="card sem-card mb-4">
+            <div class="card-header">
+              <div class="sem-card-head">
+                <span class="sem-num">5</span>
+                <div><div class="sem-card-title">Absensi Siswa</div><div class="sem-card-sub">Pilih tanggal, isi status kehadiran, lalu simpan. Rekap tampil di bawah.</div></div>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="d-flex flex-wrap align-items-end gap-2 mb-3">
+                <div><label class="form-label small" for="attendanceDate">Tanggal</label><input type="date" class="form-control form-control-sm" id="attendanceDate" /></div>
+                <button type="button" class="btn btn-outline-secondary btn-sm" id="loadAttendanceBtn" onclick="loadAttendanceForDate()">Tampilkan Siswa</button>
+                <button type="button" class="btn btn-primary btn-sm" id="saveAttendanceBtn" onclick="saveAttendance()">Simpan Absensi</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm ms-md-auto" id="loadAttendanceSummaryBtn" onclick="loadAttendanceSummary()">Muat Rekap Kehadiran</button>
+              </div>
+              <div class="table-responsive sem-table-wrap mb-3">
+                <table class="table table-sm align-middle mb-0">
+                  <thead><tr><th>Nama</th><th>Kelas</th><th style="width:150px;">Status</th><th>Keterangan</th></tr></thead>
+                  <tbody id="attendanceTableBody"><tr><td colspan="4" class="sem-empty">Pilih tanggal lalu tampilkan siswa.</td></tr></tbody>
+                </table>
+              </div>
+              <div class="section-divider">Rekap Kehadiran</div>
+              <div class="table-responsive sem-table-wrap">
+                <table class="table table-sm align-middle mb-0">
+                  <thead><tr><th>Nama</th><th>Hadir</th><th>Sakit</th><th>Izin</th><th>Alfa</th><th>Total</th></tr></thead>
+                  <tbody id="attendanceSummaryBody"><tr><td colspan="6" class="sem-empty">Belum ada rekap.</td></tr></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Nilai & Analisis -->
+          <div id="sem-nilai" class="card sem-card mb-4">
+            <div class="card-header">
+              <div class="sem-card-head">
+                <span class="sem-num">6</span>
+                <div><div class="sem-card-title">Nilai &amp; Analisis</div><div class="sem-card-sub">Simpan nilai per jenis penilaian, lalu lihat rata-rata, predikat, dan ketuntasan.</div></div>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="row g-3 align-items-end mb-3">
+                <div class="col-md-4"><label class="form-label" for="gradeMapel">Mata Pelajaran</label><input type="text" class="form-control" id="gradeMapel" placeholder="Matematika" /></div>
+                <div class="col-md-3"><label class="form-label" for="gradeJenis">Jenis Penilaian</label><select class="form-select" id="gradeJenis"><option>Sumatif</option><option>Formatif</option><option>PTS</option><option>PAS</option><option>Proyek</option></select></div>
+                <div class="col-md-2"><label class="form-label" for="gradeKktp">KKTP / KKM</label><input type="number" class="form-control" id="gradeKktp" value="75" min="0" max="100" /></div>
+                <div class="col-md-3 d-flex flex-wrap gap-2">
+                  <button type="button" class="btn btn-outline-secondary btn-sm" id="loadGradeGridBtn" onclick="loadGradeGrid()">Tampilkan Nilai</button>
+                  <button type="button" class="btn btn-primary btn-sm" id="saveGradesBtn" onclick="saveGrades()">Simpan Nilai</button>
+                </div>
+              </div>
+              <div class="table-responsive sem-table-wrap mb-3">
+                <table class="table table-sm align-middle mb-0">
+                  <thead><tr><th>Nama</th><th>Kelas</th><th style="width:160px;">Nilai (0–100)</th></tr></thead>
+                  <tbody id="gradeTableBody"><tr><td colspan="3" class="sem-empty">Klik Tampilkan Nilai untuk memuat daftar siswa.</td></tr></tbody>
+                </table>
+              </div>
+              <button type="button" class="btn btn-outline-primary btn-sm mb-2" id="loadGradeAnalysisBtn" onclick="loadGradeAnalysis()"><i class="bi bi-graph-up me-1"></i>Analisis Nilai</button>
+              <div id="gradeAnalysisBox" class="small"></div>
+            </div>
+          </div>
+
+          <!-- Rapor -->
+          <div id="sem-rapor" class="card sem-card mb-4">
+            <div class="card-header">
+              <div class="sem-card-head">
+                <span class="sem-num">7</span>
+                <div><div class="sem-card-title">Rapor Siswa</div><div class="sem-card-sub">Gabungan semua mapel, absensi, dan catatan wali kelas. ZIP berisi DOCX + PDF per siswa, plus XLSX rekap.</div></div>
+              </div>
+            </div>
+            <div class="card-body">
+              <form id="raporForm">
+                <div class="row g-3">
+                  <div class="col-md-3"><label class="form-label" for="raporKelas">Kelas (kosong = semua)</label><input type="text" class="form-control" id="raporKelas" placeholder="X IPA 1" /></div>
+                  <div class="col-md-2"><label class="form-label" for="raporSemester">Semester</label><select class="form-select" id="raporSemester"><option value="1">1</option><option value="2">2</option></select></div>
+                  <div class="col-md-3"><label class="form-label" for="raporTahun">Tahun Pelajaran</label><input type="text" class="form-control" id="raporTahun" placeholder="2026/2027" /></div>
+                  <div class="col-md-2"><label class="form-label" for="raporKktp">KKTP / KKM</label><input type="number" class="form-control" id="raporKktp" value="75" min="0" max="100" /></div>
+                  <div class="col-md-2"><label class="form-label" for="raporNama">Nama File (opsional)</label><input type="text" class="form-control" id="raporNama" /></div>
+                  <div class="col-md-4"><label class="form-label" for="raporWali">Wali Kelas (kosong = nama penyusun)</label><input type="text" class="form-control" id="raporWali" placeholder="Nama wali kelas" /></div>
+                  <div class="col-md-4"><label class="form-label" for="raporMapel">Mata Pelajaran (kosong = semua mapel)</label><input type="text" class="form-control" id="raporMapel" placeholder="Semua mapel" /></div>
+                  <div class="col-12"><label class="form-label" for="raporCatatan">Catatan Wali Kelas (kosong = otomatis)</label><textarea class="form-control" id="raporCatatan" rows="2"></textarea></div>
+                </div>
+                <div class="d-flex flex-wrap align-items-center gap-3 mt-3">
+                  <button type="submit" class="btn btn-primary" id="generateRaporBtn"><i class="bi bi-file-earmark-text me-1"></i>Susun Rapor</button>
+                  <span id="raporStatus" class="small text-secondary"></span>
+                </div>
+              </form>
+              <div id="raporResultCard" class="sem-result d-none">
+                <div class="sem-result-title"><i class="bi bi-check-circle me-1"></i>Rapor Siap Diunduh</div>
+                <p id="raporResultMeta" class="small text-secondary mb-2"></p>
+                <div class="d-flex flex-wrap gap-2">
+                  <a id="raporZip" class="btn btn-success btn-sm" href="#" download>Unduh ZIP Rapor (.docx + .pdf)</a>
+                  <a id="raporXlsx" class="btn btn-outline-secondary btn-sm" href="#" download>Unduh Rekap Nilai (.xlsx)</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
         <!-- ==================== TAB 5: PUSTAKA MODUL ==================== -->
         <section id="tab-modules" class="ws-section">
           <div class="mb-4">
@@ -1002,6 +1292,24 @@
                     <button type="submit" id="libUploadBtn" class="btn btn-primary w-100">Unggah</button>
                   </div>
                 </div>
+              </form>
+            </div>
+          </div>
+
+          <div class="card mb-4">
+            <div class="card-header bg-transparent py-3 fw-semibold">Impor Modul dari URL</div>
+            <div class="card-body">
+              <form id="importUrlForm">
+                <div class="row g-3 align-items-end">
+                  <div class="col-md-8">
+                    <label class="form-label" for="importUrlInput">Tautan modul (.pdf, .docx, .txt, atau halaman web)</label>
+                    <input type="url" class="form-control" id="importUrlInput" placeholder="https://contoh.sch.id/modul.pdf" required />
+                  </div>
+                  <div class="col-md-4">
+                    <button type="submit" id="importUrlBtn" class="btn btn-primary w-100">Ambil &amp; Simpan Modul</button>
+                  </div>
+                </div>
+                <p class="text-secondary small mb-0 mt-2">Hanya URL publik (http/https). Alamat internal/private diblokir. Maksimal 25 MB.</p>
               </form>
             </div>
           </div>
@@ -1039,6 +1347,9 @@
                 <button type="button" class="btn btn-outline-secondary" data-filter="soal" onclick="setHistoryFilter('soal', this)">Bank Soal</button>
                 <button type="button" class="btn btn-outline-secondary" data-filter="ppt" onclick="setHistoryFilter('ppt', this)">PPT</button>
                 <button type="button" class="btn btn-outline-secondary" data-filter="paket" onclick="setHistoryFilter('paket', this)">Paket ZIP</button>
+                <button type="button" class="btn btn-outline-secondary" data-filter="perencanaan" onclick="setHistoryFilter('perencanaan', this)">Perencanaan</button>
+                <button type="button" class="btn btn-outline-secondary" data-filter="rapor" onclick="setHistoryFilter('rapor', this)">Rapor</button>
+                <button type="button" class="btn btn-outline-secondary" data-filter="semester" onclick="setHistoryFilter('semester', this)">Paket Semester</button>
               </div>
               <div class="input-group input-group-sm" style="max-width:280px;">
                 <span class="input-group-text bg-transparent"><i class="bi bi-search"></i></span>
@@ -1077,9 +1388,30 @@
               <div class="mb-3"><label class="form-label">Pemahaman Bermakna</label><textarea class="form-control" id="edBermakna" rows="2"></textarea></div>
               <div class="mb-3"><label class="form-label">Ringkasan Materi (Lampiran)</label><textarea class="form-control" id="edRingkasan" rows="5"></textarea></div>
               <div class="mb-4"><label class="form-label">Tugas LKPD (1 soal/instruksi per baris)</label><textarea class="form-control" id="edLKPD" rows="4"></textarea></div>
+              <div class="row g-2 align-items-end mb-3">
+                <div class="col-md-6">
+                  <label class="form-label">Generate Ulang Bagian Tertentu (AI)</label>
+                  <select class="form-select form-select-sm" id="edRegenBagian">
+                    <option value="ringkasan_materi">Ringkasan Materi</option>
+                    <option value="tujuan_pembelajaran">Tujuan Pembelajaran</option>
+                    <option value="pertanyaan_pemantik">Pertanyaan Pemantik</option>
+                    <option value="tugas_lkpd">Tugas LKPD</option>
+                    <option value="glosarium">Glosarium</option>
+                    <option value="asesmen">Asesmen &amp; Rubrik</option>
+                    <option value="pengayaan_remedial">Pengayaan &amp; Remedial</option>
+                    <option value="refleksi">Refleksi</option>
+                  </select>
+                </div>
+                <div class="col-md-6">
+                  <button type="button" class="btn btn-outline-primary btn-sm" id="regenRppBtn" onclick="regenerateRppSection()">
+                    <i class="bi bi-arrow-repeat me-1"></i>Generate Ulang Bagian Ini
+                  </button>
+                </div>
+              </div>
               <div class="d-flex flex-wrap gap-2">
-                <button class="btn btn-primary btn-sm" id="saveRppEditBtn" onclick="saveEditedRpp()">Simpan &amp; Render Ulang .docx</button>
+                <button class="btn btn-primary btn-sm" id="saveRppEditBtn" onclick="saveEditedRpp()">Simpan &amp; Render Ulang (.docx &amp; .pdf)</button>
                 <a id="edRppDownloadLink" class="btn btn-success btn-sm" href="#" download>Unduh Word (.docx)</a>
+                <a id="edRppDownloadPdfLink" class="btn btn-outline-secondary btn-sm" href="#" download>Unduh PDF (.pdf)</a>
                 <button class="btn btn-outline-secondary btn-sm" onclick="document.getElementById('editorRppCard').classList.add('d-none')">Tutup</button>
               </div>
             </div>
@@ -1097,6 +1429,22 @@
                 <div class="col-md-6"><label class="form-label">Topik Materi</label><input type="text" class="form-control" id="edSoalTopik" /></div>
               </div>
               <div id="edSoalItemsContainer"></div>
+              <div class="border rounded-3 p-3 mt-3 mb-3">
+                <div class="fw-semibold small mb-2"><i class="bi bi-upload me-1"></i>Impor Soal Lama (teks, DOCX, TXT, atau PDF)</div>
+                <div class="row g-2 align-items-end">
+                  <div class="col-md-5">
+                    <label class="form-label small" for="soalImportFile">File soal lama (opsional)</label>
+                    <input type="file" class="form-control form-control-sm" id="soalImportFile" accept=".docx,.txt,.pdf" />
+                  </div>
+                  <div class="col-md-7">
+                    <label class="form-label small" for="soalImportText">Atau tempel teks soal (1. pertanyaan, A. opsi, dst.)</label>
+                    <textarea class="form-control form-control-sm" id="soalImportText" rows="2" placeholder="1. Pertanyaan ...&#10;A. Opsi A&#10;B. Opsi B&#10;Kunci: A"></textarea>
+                  </div>
+                </div>
+                <button type="button" class="btn btn-outline-primary btn-sm mt-2" id="soalImportBtn" onclick="importSoalFromEditor()">
+                  <i class="bi bi-download me-1"></i>Impor ke Bank Soal Ini
+                </button>
+              </div>
               <div class="d-flex flex-wrap gap-2 mt-3">
                 <button class="btn btn-primary btn-sm" id="saveSoalEditBtn" onclick="saveEditedSoal()">Simpan &amp; Render Ulang (.docx &amp; .xlsx)</button>
                 <a id="edSoalDownloadDocx" class="btn btn-success btn-sm" href="#" download>Unduh Word (.docx)</a>
@@ -1134,6 +1482,23 @@
               </div>
             </div>
           </div>
+
+          <!-- Riwayat Versi Dokumen -->
+          <div id="editorVersionsCard" class="card d-none mb-4">
+            <div class="card-header bg-transparent py-3 d-flex justify-content-between align-items-center">
+              <span class="fw-semibold"><i class="bi bi-clock-history me-1"></i>Riwayat Versi Dokumen</span>
+              <button class="btn-close" onclick="document.getElementById('editorVersionsCard').classList.add('d-none')"></button>
+            </div>
+            <div class="card-body">
+              <p class="text-secondary small">Versi tersimpan otomatis sebelum dokumen disunting. Pulihkan bila perlu.</p>
+              <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                  <thead><tr><th>Waktu</th><th>Judul</th><th class="text-end pe-3">Aksi</th></tr></thead>
+                  <tbody id="editorVersionsBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
         </section>
 
         <!-- ==================== TAB 7: PROFIL & KOP SURAT ==================== -->
@@ -1158,19 +1523,62 @@
                   <div class="col-md-6"><label class="form-label">Kota / Kabupaten</label><input type="text" class="form-control" id="profKota" value="Bekasi" /></div>
                   <div class="col-md-6"><label class="form-label">Tahun Pelajaran</label><input type="text" class="form-control" id="profTahun" value="2026/2027" /></div>
                   <div class="col-md-6">
+                    <label class="form-label">Gaya Kop Surat</label>
+                    <select class="form-select" id="profGayaKop">
+                      <option value="formal">Formal (instansi, alamat, kontak)</option>
+                      <option value="ringkas">Ringkas (hanya nama sekolah)</option>
+                    </select>
+                  </div>
+                  <div class="col-md-6">
                     <label class="form-label">Logo Kiri (PNG/JPG, maks. 3 MB) — <span id="logoKiriStatus" class="text-secondary fw-normal">Belum ada</span></label>
                     <input type="file" class="form-control" id="profLogoKiri" accept=".png,.jpg,.jpeg" />
+                    <div class="form-check mt-2">
+                      <input class="form-check-input" type="checkbox" id="profHapusLogoKiri" />
+                      <label class="form-check-label small text-secondary" for="profHapusLogoKiri">Hapus logo kiri saat simpan</label>
+                    </div>
                   </div>
                   <div class="col-md-6">
                     <label class="form-label">Logo Kanan (PNG/JPG, maks. 3 MB) — <span id="logoKananStatus" class="text-secondary fw-normal">Belum ada</span></label>
                     <input type="file" class="form-control" id="profLogoKanan" accept=".png,.jpg,.jpeg" />
+                    <div class="form-check mt-2">
+                      <input class="form-check-input" type="checkbox" id="profHapusLogoKanan" />
+                      <label class="form-check-label small text-secondary" for="profHapusLogoKanan">Hapus logo kanan saat simpan</label>
+                    </div>
                   </div>
                 </div>
                 <div class="d-flex flex-wrap gap-2 mt-4">
                   <button type="submit" class="btn btn-primary px-4">Simpan Profil &amp; Kop Surat</button>
                   <button type="button" class="btn btn-outline-secondary" onclick="switchTab(returnTabAfterProfileSave || 'dashboard')">Kembali</button>
+                  <button type="button" class="btn btn-outline-danger ms-auto" onclick="handleLogoutAll()">
+                    <i class="bi bi-box-arrow-right me-1"></i>Keluar dari semua perangkat
+                  </button>
                 </div>
               </form>
+            </div>
+          </div>
+
+          <div class="card mt-4">
+            <div class="card-body p-4">
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <div>
+                  <h2 class="h6 fw-semibold mb-1"><i class="bi bi-clock-history me-1"></i>Aktivitas Akun Terbaru</h2>
+                  <p class="text-secondary small mb-0">Catatan 30 aktivitas terakhir pada akun Anda (masuk, unggah, generate, sunting, hapus).</p>
+                </div>
+                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="loadActivityLogs()">
+                  <i class="bi bi-arrow-clockwise me-1"></i>Muat ulang
+                </button>
+              </div>
+              <p id="usageSummary" class="small text-secondary mb-2"></p>
+              <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                  <thead>
+                    <tr><th style="width:170px;">Waktu</th><th style="width:170px;">Aktivitas</th><th>Keterangan</th></tr>
+                  </thead>
+                  <tbody id="activityTableBody">
+                    <tr><td colspan="3" class="text-center text-secondary py-3">Memuat aktivitas...</td></tr>
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
         </section>
@@ -1189,7 +1597,7 @@
     </div>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
   <script src="/static/app.js"></script>
 </body>
 </html>

@@ -1,10 +1,22 @@
 venv/
+.venv/
 __pycache__/
 *.pyc
+.pytest_cache/
 .git/
+.github/
 .env
 data/
 output/
 config/
+templates/
+tests/
+docs/
+FITUR.md
+README.md
+requirements-dev.txt
+pyproject.toml
 sample_modul.pdf
+# Aplikasi desktop/CLI tidak dipakai di dalam image Docker
+main.py
 cek_model.py

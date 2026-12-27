@@ -7,8 +7,10 @@ from pydantic import ValidationError
 from ai_generator import (
     _extract_clean_json,
     _get_active_routes,
+    _get_jenjang_guidance,
     _to_list_str,
     _to_str,
+    limit_module_text,
 )
 from ppt_schemas import DeckPresentasi
 
@@ -89,10 +91,12 @@ def _normalize_ppt_payload(data: Any, user_config: dict) -> dict:
 
 
 def _build_ppt_prompts(module_text: str, user_config: dict) -> Tuple[str, str]:
+    module_text = limit_module_text(module_text)
     jumlah_slide = int(user_config.get("jumlah_slide", 8))
     # 1 slide dipakai untuk cover otomatis oleh exporter, jadi AI membuat (jumlah_slide - 1) slide isi
     isi_slides = max(4, min(15, jumlah_slide - 1))
 
+    jenjang = _get_jenjang_guidance(user_config.get("fase_kelas", ""))
     system_instruction = (
         "Anda adalah perancang media presentasi pembelajaran profesional untuk guru Kurikulum Merdeka di Indonesia.\n"
         "ATURAN WAJIB:\n"
@@ -103,7 +107,8 @@ def _build_ppt_prompts(module_text: str, user_config: dict) -> Tuple[str, str]:
         "3. PRINSIP DESAIN SLIDE: Tulis setiap poin ringkas, padat, dan mudah dibaca di proyektor (maksimal 12–18 kata per poin, 3–5 poin per slide). JANGAN menulis paragraf panjang di `poin`.\n"
         "4. Taruh penjelasan lebih lisan/detail untuk guru di field `catatan_guru` (Speaker Notes).\n"
         "5. Gunakan `kotak_sorotan` untuk menampilkan 1 definisi kunci, contoh konkret dari modul, atau takeaway penting.\n"
-        "6. Kembalikan HANYA 1 objek JSON murni dengan NAMA KEY PERSIS SAMA seperti struktur berikut (tanpa markdown):\n"
+        f"6. PENYESUAIAN JENJANG ({user_config.get('fase_kelas', '-')}): {jenjang}\n"
+        "7. Kembalikan HANYA 1 objek JSON murni dengan NAMA KEY PERSIS SAMA seperti struktur berikut (tanpa markdown):\n"
         f"{PPT_JSON_TEMPLATE}"
     )
 

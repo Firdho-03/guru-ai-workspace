@@ -1,0 +1,73 @@
+import os
+
+APP_VERSION = "1.0.0"
+TEMPLATE_PATH = "templates/template_rpp.docx"
+LOGO_BASE_DIR = os.path.join("config", "logos")
+SESSION_COOKIE_NAME = "guru_ai_session"
+
+MAX_MODULE_BYTES = 25 * 1024 * 1024  # 25 MB
+MAX_LOGO_BYTES = 3 * 1024 * 1024     # 3 MB
+MAX_JSON_BYTES = 1 * 1024 * 1024     # 1 MB
+MAX_DOCUMENTS_PER_USER_DEFAULT = 100
+AI_CACHE_MAX_ENTRIES_DEFAULT = 500
+
+BULAN_ID = [
+    "", "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+    "Juli", "Agustus", "September", "Oktober", "November", "Desember",
+]
+
+
+def env_bool(name: str, default: bool = False) -> bool:
+    raw = os.getenv(name)
+    if raw is None:
+        return default
+    return raw.strip().lower() in ("1", "true", "yes", "on")
+
+
+def env_int(name: str, default: int) -> int:
+    raw = os.getenv(name, str(default)).strip()
+    try:
+        return int(raw)
+    except ValueError:
+        return default
+
+
+def max_documents_per_user() -> int:
+    """Batas dokumen per akun. 0 = tanpa batas."""
+    return max(0, env_int("MAX_DOCUMENTS_PER_USER", MAX_DOCUMENTS_PER_USER_DEFAULT))
+
+
+def ai_cache_enabled() -> bool:
+    """Cache hasil AI per modul + parameter agar generate berulang tidak memanggil AI lagi."""
+    return env_bool("AI_CACHE_ENABLED", True)
+
+
+def ai_cache_max_entries() -> int:
+    return max(1, env_int("AI_CACHE_MAX_ENTRIES", AI_CACHE_MAX_ENTRIES_DEFAULT))
+
+
+MAX_GENERATE_PER_DAY_DEFAULT = 100
+MAX_VERSIONS_PER_DOCUMENT_DEFAULT = 20
+SHARE_EXPIRE_DAYS_DEFAULT = 7
+RESET_PASSWORD_HOURS_DEFAULT = 1
+
+
+def max_generate_per_day() -> int:
+    """Batas generate per akun per hari. 0 = tanpa batas."""
+    return max(0, env_int("MAX_GENERATE_PER_DAY", MAX_GENERATE_PER_DAY_DEFAULT))
+
+
+def max_versions_per_document() -> int:
+    return max(1, env_int("MAX_VERSIONS_PER_DOCUMENT", MAX_VERSIONS_PER_DOCUMENT_DEFAULT))
+
+
+def share_expire_days() -> int:
+    return max(1, env_int("SHARE_EXPIRE_DAYS", SHARE_EXPIRE_DAYS_DEFAULT))
+
+
+def reset_password_hours() -> int:
+    return max(1, env_int("RESET_PASSWORD_HOURS", RESET_PASSWORD_HOURS_DEFAULT))
+
+
+def app_base_url() -> str:
+    return os.getenv("APP_BASE_URL", "http://127.0.0.1:8000").strip().rstrip("/")
