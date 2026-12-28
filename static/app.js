@@ -1,6 +1,7 @@
 let currentUser = null;
 let currentEditingId = null;
 let currentEditingData = null;
+let currentEditorDetail = null;
 let returnTabAfterProfileSave = null;
 let deferredPrompt = null;
 let allDocumentsCache = [];
@@ -9,6 +10,7 @@ let activeHistoryFilter = "all";
 const TAB_TITLES = {
   dashboard: "Dashboard",
   paket: "Paket Ajar 1-Klik (.zip)",
+  semester: "Satu Semester (ATP–Rapor)",
   rpp: "Modul Ajar / RPP",
   soal: "Bank Soal & Kisi-Kisi",
   ppt: "Presentasi PPT",
@@ -82,6 +84,11 @@ function docTypeBadge(type) {
   if (type === "soal") return `<span class="badge text-bg-success">SOAL</span>`;
   if (type === "ppt") return `<span class="badge text-bg-warning">PPT</span>`;
   if (type === "paket") return `<span class="badge text-bg-primary">PAKET ZIP</span>`;
+  if (type === "atp") return `<span class="badge text-bg-info">ATP</span>`;
+  if (type === "prota") return `<span class="badge text-bg-info">PROTA</span>`;
+  if (type === "promes") return `<span class="badge text-bg-info">PROMES</span>`;
+  if (type === "rapor") return `<span class="badge text-bg-danger">RAPOR</span>`;
+  if (type === "semester") return `<span class="badge text-bg-primary">PAKET SEMESTER</span>`;
   return `<span class="badge text-bg-secondary">RPP</span>`;
 }
 
@@ -93,6 +100,18 @@ async function apiFetch(url, options = {}) {
     throw new Error("Sesi berakhir.");
   }
   return res;
+}
+
+async function waitForJob(jobId, onMessage) {
+  for (;;) {
+    await new Promise((resolve) => setTimeout(resolve, 1200));
+    const res = await apiFetch(`/api/jobs/${jobId}`);
+    const job = await res.json();
+    if (!res.ok) throw new Error(job.detail || "Status pekerjaan tidak ditemukan.");
+    if (onMessage && job.message) onMessage(job.message);
+    if (job.status === "done") return job.result;
+    if (job.status === "error") throw new Error(job.error || "Pekerjaan gagal diproses.");
+  }
 }
 
 // ================= LANDING & AUTH MODAL =================
@@ -207,6 +226,7 @@ document.getElementById("registerForm").addEventListener("submit", async (e) => 
         full_name: document.getElementById("regName").value,
         email: document.getElementById("regEmail").value,
         password: document.getElementById("regPassword").value,
+        invite_code: document.getElementById("regInvite").value,
       }),
     });
     const data = await res.json();
@@ -230,6 +250,12 @@ async function handleLogout() {
   showLanding();
 }
 
+async function handleLogoutAll() {
+  if (!confirm("Keluar dari semua perangkat? Semua sesi login akun ini akan dihapus.")) return;
+  await fetch("/api/auth/logout-all", { method: "POST" });
+  showLanding();
+}
+
 // ================= NAVIGASI WORKSPACE =================
 function switchTab(name) {
   document.querySelectorAll(".ws-section").forEach((s) => s.classList.remove("active"));
@@ -245,9 +271,15 @@ function switchTab(name) {
   if (ocInstance) ocInstance.hide();
 
   if (name === "dashboard") loadDashboard();
-  if (["modules", "paket", "rpp", "soal", "ppt"].includes(name)) loadModules();
+  if (["modules", "paket", "rpp", "soal", "ppt", "semester"].includes(name)) loadModules();
+  if (name === "semester") {
+    loadCalendar();
+    loadStudents();
+    loadAttendanceSummary();
+  }
   if (name === "history") loadDocuments();
-  if (["dashboard", "profile", "paket", "rpp", "soal", "ppt"].includes(name)) loadProfile();
+  if (name === "profile") loadActivityLogs();
+  if (["dashboard", "profile", "paket", "rpp", "soal", "ppt", "semester"].includes(name)) loadProfile();
 }
 
 function openProfileSettings(returnTab = null) {
@@ -293,7 +325,10 @@ function renderDashboardData(data) {
   document.getElementById("kpiModules").textContent = s.modules_count;
   document.getElementById("kpiChars").textContent = `${(s.total_chars || 0).toLocaleString("id-ID")} karakter di cache`;
   document.getElementById("kpiTotalDocs").textContent = s.total_docs;
-  document.getElementById("kpiBreakdown").textContent = `${s.rpp_count} RPP · ${s.soal_count} Soal · ${s.ppt_count} PPT`;
+  let breakdown = `${s.rpp_count} RPP · ${s.soal_count} Soal · ${s.ppt_count} PPT`;
+  if (s.perencanaan_count) breakdown += ` · ${s.perencanaan_count} Perencanaan`;
+  if (s.rapor_count) breakdown += ` · ${s.rapor_count} Rapor`;
+  document.getElementById("kpiBreakdown").textContent = breakdown;
   document.getElementById("kpiPaket").textContent = s.paket_count;
   document.getElementById("kpiProviders").textContent =
     data.active_providers_count !== null ? `${data.active_providers_count} / 4` : "Aktif";
@@ -439,8 +474,11 @@ async function loadProfile() {
   document.getElementById("profNipKepsek").value = p.nip_kepala_sekolah || "-";
   document.getElementById("profKota").value = p.kota || "Bekasi";
   document.getElementById("profTahun").value = p.tahun_pelajaran || "2026/2027";
+  document.getElementById("profGayaKop").value = kop.gaya_kop || "formal";
   document.getElementById("logoKiriStatus").textContent = kop.logo_kiri ? "Terpasang" : "Belum ada";
   document.getElementById("logoKananStatus").textContent = kop.logo_kanan ? "Terpasang" : "Belum ada";
+  document.getElementById("profHapusLogoKiri").checked = false;
+  document.getElementById("profHapusLogoKanan").checked = false;
 
   updateProfileIndicators(p);
 }
@@ -458,11 +496,14 @@ document.getElementById("profileForm").addEventListener("submit", async (e) => {
   fd.append("nip_kepala_sekolah", document.getElementById("profNipKepsek").value);
   fd.append("kota", document.getElementById("profKota").value);
   fd.append("tahun_pelajaran", document.getElementById("profTahun").value);
+  fd.append("gaya_kop", document.getElementById("profGayaKop").value);
 
   const lk = document.getElementById("profLogoKiri").files[0];
   const lr = document.getElementById("profLogoKanan").files[0];
   if (lk) fd.append("logo_kiri", lk);
   if (lr) fd.append("logo_kanan", lr);
+  if (document.getElementById("profHapusLogoKiri").checked && !lk) fd.append("hapus_logo_kiri", "true");
+  if (document.getElementById("profHapusLogoKanan").checked && !lr) fd.append("hapus_logo_kanan", "true");
 
   const res = await apiFetch("/api/profile", { method: "POST", body: fd });
   const data = await res.json();
@@ -479,6 +520,69 @@ document.getElementById("profileForm").addEventListener("submit", async (e) => {
     loadProfile();
   }
 });
+
+const ACTIVITY_LABELS = {
+  register: "Pendaftaran",
+  login: "Masuk",
+  login_failed: "Gagal masuk",
+  logout: "Keluar",
+  logout_all: "Keluar semua",
+  profile_update: "Ubah profil",
+  module_upload: "Unggah modul",
+  module_delete: "Hapus modul",
+  generate_rpp: "Generate RPP",
+  generate_soal: "Generate soal",
+  generate_ppt: "Generate PPT",
+  generate_paket: "Generate paket",
+  document_edit: "Sunting dokumen",
+  document_delete: "Hapus dokumen",
+  rpp_regenerate_section: "Generate ulang bagian",
+  document_restore: "Pulihkan versi",
+  document_share: "Bagikan dokumen",
+  document_unshare: "Cabut berbagi",
+  module_import_url: "Impor modul URL",
+  password_forgot: "Lupa password",
+  password_reset: "Reset password",
+  calendar_save: "Simpan kalender",
+  generate_perencanaan: "Generate ATP/Prota/Promes",
+  attendance_save: "Simpan absensi",
+  grades_save: "Simpan nilai",
+  generate_rapor: "Generate rapor",
+  generate_paket_semester: "Generate paket semester",
+};
+
+async function loadActivityLogs() {
+  const tbody = document.getElementById("activityTableBody");
+  if (!tbody) return;
+  apiFetch("/api/usage")
+    .then((r) => (r.ok ? r.json() : null))
+    .then((u) => {
+      const el = document.getElementById("usageSummary");
+      if (!el || !u) return;
+      const limit = u.daily_limit > 0 ? `${u.daily_limit} generate/hari` : "tanpa batas harian";
+      const t = u.today || {};
+      el.textContent = `Pemakaian hari ini: ${u.today_total} generate (RPP ${t.rpp || 0}, Soal ${t.soal || 0}, PPT ${t.ppt || 0}, Paket ${t.paket || 0}) · Batas akun: ${limit} · Total: ${u.total_all}`;
+    })
+    .catch(() => {});
+  try {
+    const res = await apiFetch("/api/audit-logs?limit=30");
+    const data = await res.json();
+    const logs = data.logs || [];
+    if (!logs.length) {
+      tbody.innerHTML = '<tr><td colspan="3" class="text-center text-secondary py-3">Belum ada aktivitas.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = logs.map((item) => `
+      <tr>
+        <td class="text-secondary small text-nowrap">${escapeHtml(item.created_at)}</td>
+        <td><span class="badge text-bg-secondary">${escapeHtml(ACTIVITY_LABELS[item.action] || item.action)}</span></td>
+        <td class="small">${escapeHtml(item.detail)}</td>
+      </tr>
+    `).join("");
+  } catch (err) {
+    tbody.innerHTML = '<tr><td colspan="3" class="text-center text-danger py-3">Gagal memuat aktivitas.</td></tr>';
+  }
+}
 
 // ================= MODUL & CACHE OCR =================
 async function loadModules(selectId = null) {
@@ -536,11 +640,17 @@ async function handleModuleUpload(fileInputId, startId, endId, btnId) {
   fd.append("file", file);
   fd.append("start_page", document.getElementById(startId).value || "1");
   fd.append("end_page", document.getElementById(endId).value || "");
+  fd.append("async_mode", "true");
 
   try {
     const res = await apiFetch("/api/modules/upload", { method: "POST", body: fd });
-    const data = await res.json();
+    let data = await res.json();
     if (!res.ok) throw new Error(data.detail || "Gagal mengunggah modul.");
+    if (res.status === 202) {
+      data = await waitForJob(data.job_id, (msg) => {
+        btn.innerHTML = `<span class="spinner-border spinner-border-sm me-1"></span>${escapeHtml(msg)}`;
+      });
+    }
     const note = data.cached ? "Dimuat instan dari cache OCR." : `Ekstraksi selesai dalam ${data.elapsed} detik.`;
     showAlert(`${data.module.filename}: ${note}`);
     await loadModules(data.module.id);
@@ -563,6 +673,579 @@ document.getElementById("libraryUploadForm").addEventListener("submit", (e) => {
   handleModuleUpload("libFile", "libStart", "libEnd", "libUploadBtn");
 });
 
+document.getElementById("importUrlForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const input = document.getElementById("importUrlInput");
+  const btn = document.getElementById("importUrlBtn");
+  const url = input.value.trim();
+  if (!url) return;
+  btn.disabled = true;
+  btn.textContent = "Mengambil...";
+  try {
+    const res = await apiFetch("/api/modules/import-url", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ url }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || "Gagal mengimpor modul dari URL.");
+    showAlert(`${data.module.filename}: ${data.cached ? "dimuat dari cache" : `berhasil diimpor (${data.elapsed} detik)`}.`);
+    input.value = "";
+    await loadModules(data.module.id);
+  } catch (err) {
+    showAlert(err.message, "error");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Ambil & Simpan Modul";
+  }
+});
+
+async function forgotPassword() {
+  const email = document.getElementById("loginEmail").value.trim() || prompt("Masukkan email akun Anda:");
+  if (!email) return;
+  try {
+    const res = await fetch("/api/auth/forgot-password", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || "Gagal meminta reset password.");
+    showAuthAlert(data.message || "Jika email terdaftar, tautan reset password akan dikirim.", "ok");
+    if (data.reset_link) {
+      showAlert(`Mode pengembangan — tautan reset: ${data.reset_link}`);
+    }
+  } catch (err) {
+    showAuthAlert(err.message, "error");
+  }
+}
+
+async function handleResetTokenFromUrl() {
+  const params = new URLSearchParams(window.location.search);
+  const token = params.get("reset_token");
+  if (!token) return;
+  const newPassword = prompt("Masukkan password baru (minimal 6 karakter):");
+  if (newPassword === null) return;
+  try {
+    const res = await fetch("/api/auth/reset-password", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token, new_password: newPassword }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || "Gagal mengubah password.");
+    params.delete("reset_token");
+    const qs = params.toString();
+    window.history.replaceState({}, "", window.location.pathname + (qs ? `?${qs}` : ""));
+    openAuthModal("login", data.message || "Password berhasil diubah. Silakan masuk.");
+  } catch (err) {
+    showAlert(err.message, "error");
+  }
+}
+
+window.addEventListener("offline", () => showAlert("Anda sedang luring. Data terakhir dari cache masih bisa dibuka.", "error"));
+window.addEventListener("online", () => showAlert("Koneksi kembali tersambung."));
+
+// ================= SATU SEMESTER: KALENDER, PERENCANAAN, SISWA, ABSENSI, NILAI, RAPOR =================
+const semesterState = { students: [], grades: [] };
+
+function scrollToSemStep(id) {
+  const el = document.getElementById(id);
+  if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+async function loadCalendar() {
+  const tahunEl = document.getElementById("calTahun");
+  if (!tahunEl) return;
+  try {
+    const params = new URLSearchParams({ semester: document.getElementById("calSemester").value });
+    if (tahunEl.value.trim()) params.set("tahun_pelajaran", tahunEl.value.trim());
+    const res = await apiFetch(`/api/semester/calendar?${params.toString()}`);
+    const data = await res.json();
+    if (!res.ok) return;
+    if (data.calendar) {
+      tahunEl.value = data.calendar.tahun_pelajaran;
+      document.getElementById("calStart").value = data.calendar.start_date;
+      document.getElementById("calEnd").value = data.calendar.end_date;
+      document.getElementById("calHolidays").value = (data.calendar.holidays || [])
+        .map((h) => `${h.tanggal}, ${h.keterangan}`).join("\n");
+    }
+    renderCalendarWeeks(data.weeks || [], data.summary);
+  } catch (err) {
+    if (err.message !== "Sesi berakhir.") console.warn(err);
+  }
+}
+
+function renderCalendarWeeks(weeks, summary) {
+  const tbody = document.getElementById("calendarWeeksBody");
+  const sum = document.getElementById("calendarSummary");
+  if (!weeks.length) {
+    tbody.innerHTML = '<tr><td colspan="5" class="text-center text-secondary small py-3">Belum ada kalender tersimpan.</td></tr>';
+    if (sum) sum.textContent = "";
+    return;
+  }
+  if (sum && summary) {
+    sum.textContent = `${summary.jumlah_minggu} minggu · ${summary.minggu_efektif} minggu efektif · ${summary.total_hari_efektif} hari efektif`;
+  }
+  tbody.innerHTML = weeks.map((w) => `
+    <tr class="${w.efektif ? "" : "table-secondary"}">
+      <td>${w.minggu_ke}</td>
+      <td>${escapeHtml(w.mulai)}</td>
+      <td>${escapeHtml(w.selesai)}</td>
+      <td>${w.hari_efektif}</td>
+      <td class="small text-secondary">${escapeHtml((w.libur || []).map((h) => `${h.keterangan} (${h.tanggal})`).join(", ")) || "-"}</td>
+    </tr>
+  `).join("");
+}
+
+document.getElementById("calendarForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById("saveCalendarBtn");
+  const holidays = document.getElementById("calHolidays").value
+    .split("\n").map((line) => line.trim()).filter(Boolean)
+    .map((line) => {
+      const parts = line.split(/[,;|]/);
+      return { tanggal: parts[0].trim(), keterangan: parts.slice(1).join(",").trim() || "Libur" };
+    });
+  btn.disabled = true;
+  try {
+    const res = await apiFetch("/api/semester/calendar", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        tahun_pelajaran: document.getElementById("calTahun").value.trim(),
+        semester: Number(document.getElementById("calSemester").value),
+        start_date: document.getElementById("calStart").value,
+        end_date: document.getElementById("calEnd").value,
+        holidays,
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || "Gagal menyimpan kalender.");
+    document.getElementById("calTahun").value = data.calendar.tahun_pelajaran;
+    renderCalendarWeeks(data.weeks || [], data.summary);
+    showAlert("Kalender pendidikan tersimpan.");
+  } catch (err) {
+    showAlert(err.message, "error");
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+document.getElementById("planningForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById("generatePlanningBtn");
+  const status = document.getElementById("planningStatus");
+  btn.disabled = true;
+  status.textContent = "Menyusun ATP, Prota, dan Promes...";
+  try {
+    const moduleVal = document.getElementById("planModuleSelect").value;
+    const res = await apiFetch("/api/semester/planning", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        module_id: moduleVal ? Number(moduleVal) : null,
+        mata_pelajaran: document.getElementById("planMapel").value,
+        fase_kelas: document.getElementById("planFase").value,
+        semester: Number(document.getElementById("planSemester").value),
+        tahun_pelajaran: document.getElementById("planTahun").value,
+        topik: document.getElementById("planTopik").value,
+        cp: document.getElementById("planCp").value,
+        jp_per_topik: Number(document.getElementById("planJp").value || 4),
+        nama_dokumen: document.getElementById("planOutName").value,
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || "Gagal menyusun perencanaan.");
+    document.getElementById("planningResultCard").classList.remove("d-none");
+    document.getElementById("planningResultMeta").textContent =
+      `${data.mata_pelajaran} · Semester ${data.semester} · ${data.topik.length} topik · Selesai dalam ${data.elapsed} detik`;
+    document.getElementById("planAtpDocx").href = data.documents.atp.download_url;
+    document.getElementById("planAtpXlsx").href = data.documents.atp.download_xlsx_url;
+    document.getElementById("planProtaDocx").href = data.documents.prota.download_url;
+    document.getElementById("planProtaXlsx").href = data.documents.prota.download_xlsx_url;
+    document.getElementById("planPromesDocx").href = data.documents.promes.download_url;
+    document.getElementById("planPromesXlsx").href = data.documents.promes.download_xlsx_url;
+    showAlert("ATP, Prota, dan Promes berhasil disusun.");
+  } catch (err) {
+    showAlert(err.message, "error");
+  } finally {
+    btn.disabled = false;
+    status.textContent = "";
+  }
+});
+
+document.getElementById("semesterPaketForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const moduleId = document.getElementById("semPaketModule").value;
+  if (!moduleId) return showAlert("Pilih modul referensi terlebih dahulu.", "error");
+  const btn = document.getElementById("semesterPaketBtn");
+  const status = document.getElementById("semesterPaketStatus");
+  btn.disabled = true;
+  status.textContent = "Menyusun paket satu semester...";
+  try {
+    const res = await apiFetch("/api/jobs/semester-paket", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        module_id: Number(moduleId),
+        mata_pelajaran: document.getElementById("semPaketMapel").value,
+        fase_kelas: document.getElementById("semPaketFase").value,
+        semester: Number(document.getElementById("semPaketSemester").value),
+        tahun_pelajaran: document.getElementById("planTahun").value,
+        topik: document.getElementById("semPaketTopik").value,
+        cp: document.getElementById("semPaketCp").value,
+        jumlah_pg: Number(document.getElementById("semPaketPg").value || 0),
+        jumlah_uraian: Number(document.getElementById("semPaketUraian").value || 0),
+        jumlah_slide: Number(document.getElementById("semPaketSlide").value || 8),
+        tema_warna: document.getElementById("semPaketTema").value,
+      }),
+    });
+    const jobRes = await res.json();
+    if (!res.ok) throw new Error(jobRes.detail || "Gagal menyusun Paket Satu Semester.");
+    const data = await waitForJob(jobRes.job_id, (msg) => { status.textContent = msg; });
+    document.getElementById("semesterPaketResultCard").classList.remove("d-none");
+    document.getElementById("semesterPaketMeta").textContent =
+      `${data.mata_pelajaran} · Semester ${data.semester} · Selesai dalam ${data.elapsed} detik · ${data.zip_filename}`;
+    document.getElementById("semesterPaketZip").href = data.download_zip_url;
+    showAlert("Paket satu semester berhasil dibuat.");
+  } catch (err) {
+    showAlert(err.message, "error");
+  } finally {
+    btn.disabled = false;
+    status.textContent = "";
+  }
+});
+
+async function loadStudents() {
+  const tbody = document.getElementById("studentsTableBody");
+  if (!tbody) return;
+  try {
+    const res = await apiFetch("/api/students");
+    const data = await res.json();
+    if (!res.ok) return;
+    semesterState.students = data.students || [];
+    renderStudentsTable();
+  } catch (err) {
+    tbody.innerHTML = '<tr><td colspan="5" class="text-center text-danger small py-3">Gagal memuat siswa.</td></tr>';
+  }
+}
+
+function renderStudentsTable() {
+  const tbody = document.getElementById("studentsTableBody");
+  if (!semesterState.students.length) {
+    tbody.innerHTML = '<tr><td colspan="5" class="text-center text-secondary small py-3">Belum ada siswa. Impor atau tambah siswa di atas.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = semesterState.students.map((s) => `
+    <tr>
+      <td>${escapeHtml(s.nis) || "-"}</td>
+      <td>${escapeHtml(s.nama)}</td>
+      <td>${escapeHtml(s.kelas) || "-"}</td>
+      <td>${escapeHtml(s.jenis_kelamin) || "-"}</td>
+      <td class="text-end pe-2"><button class="btn btn-outline-danger btn-sm" onclick="deleteStudent(${s.id})">Hapus</button></td>
+    </tr>
+  `).join("");
+}
+
+async function importStudents() {
+  const text = document.getElementById("studentImportText").value;
+  if (!text.trim()) return showAlert("Tempel data siswa terlebih dahulu.", "error");
+  const btn = document.getElementById("importStudentsBtn");
+  btn.disabled = true;
+  try {
+    const res = await apiFetch("/api/students/import", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || "Gagal mengimpor siswa.");
+    document.getElementById("studentImportText").value = "";
+    semesterState.students = data.students || [];
+    renderStudentsTable();
+    showAlert(`${data.added} siswa ditambahkan, ${data.skipped} dilewati (duplikat).`);
+  } catch (err) {
+    showAlert(err.message, "error");
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function importStudentsFile() {
+  const input = document.getElementById("studentImportFile");
+  const file = input.files && input.files[0];
+  if (!file) return showAlert("Pilih file .xlsx, .csv, atau .txt terlebih dahulu.", "error");
+  const btn = document.getElementById("importStudentsFileBtn");
+  btn.disabled = true;
+  try {
+    const fd = new FormData();
+    fd.append("file", file);
+    const res = await apiFetch("/api/students/import-file", { method: "POST", body: fd });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || "Gagal mengimpor file siswa.");
+    input.value = "";
+    semesterState.students = data.students || [];
+    renderStudentsTable();
+    showAlert(`${data.added} siswa ditambahkan, ${data.skipped} dilewati (duplikat).`);
+  } catch (err) {
+    showAlert(err.message, "error");
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function addStudent() {
+  const nama = document.getElementById("studentNama").value.trim();
+  if (!nama) return showAlert("Nama siswa wajib diisi.", "error");
+  try {
+    const res = await apiFetch("/api/students", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        nis: document.getElementById("studentNis").value,
+        nama,
+        kelas: document.getElementById("studentKelas").value,
+        jenis_kelamin: document.getElementById("studentJk").value,
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || "Gagal menambah siswa.");
+    document.getElementById("studentNis").value = "";
+    document.getElementById("studentNama").value = "";
+    await loadStudents();
+    showAlert("Siswa ditambahkan.");
+  } catch (err) {
+    showAlert(err.message, "error");
+  }
+}
+
+async function deleteStudent(id) {
+  if (!confirm("Hapus siswa ini? Absensi dan nilainya ikut terhapus.")) return;
+  await apiFetch(`/api/students/${id}`, { method: "DELETE" });
+  await loadStudents();
+}
+
+async function loadAttendanceForDate() {
+  const tanggal = document.getElementById("attendanceDate").value;
+  if (!tanggal) return showAlert("Pilih tanggal absensi terlebih dahulu.", "error");
+  if (!semesterState.students.length) await loadStudents();
+  const tbody = document.getElementById("attendanceTableBody");
+  try {
+    const res = await apiFetch(`/api/attendance?tanggal=${encodeURIComponent(tanggal)}`);
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || "Gagal memuat absensi.");
+    const map = {};
+    (data.attendance || []).forEach((a) => { map[a.student_id] = a; });
+    if (!semesterState.students.length) {
+      tbody.innerHTML = '<tr><td colspan="4" class="text-center text-secondary small py-3">Belum ada siswa.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = semesterState.students.map((s) => {
+      const cur = map[s.id] || {};
+      const status = cur.status || "hadir";
+      const opts = ["hadir", "sakit", "izin", "alfa"].map((v) =>
+        `<option value="${v}"${status === v ? " selected" : ""}>${v.charAt(0).toUpperCase() + v.slice(1)}</option>`
+      ).join("");
+      return `
+        <tr>
+          <td>${escapeHtml(s.nama)}<div class="text-secondary small">${escapeHtml(s.nis)}</div></td>
+          <td>${escapeHtml(s.kelas)}</td>
+          <td><select class="form-select form-select-sm" id="att-${s.id}">${opts}</select></td>
+          <td><input type="text" class="form-control form-control-sm" id="att-note-${s.id}" value="${escapeHtml(cur.keterangan || "")}" /></td>
+        </tr>
+      `;
+    }).join("");
+  } catch (err) {
+    showAlert(err.message, "error");
+  }
+}
+
+async function saveAttendance() {
+  const tanggal = document.getElementById("attendanceDate").value;
+  if (!tanggal) return showAlert("Pilih tanggal absensi terlebih dahulu.", "error");
+  if (!semesterState.students.length) return showAlert("Belum ada siswa.", "error");
+  const records = semesterState.students.map((s) => ({
+    student_id: s.id,
+    status: document.getElementById(`att-${s.id}`) ? document.getElementById(`att-${s.id}`).value : "hadir",
+    keterangan: document.getElementById(`att-note-${s.id}`) ? document.getElementById(`att-note-${s.id}`).value : "",
+  }));
+  const btn = document.getElementById("saveAttendanceBtn");
+  btn.disabled = true;
+  try {
+    const res = await apiFetch("/api/attendance/bulk", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ tanggal, records }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || "Gagal menyimpan absensi.");
+    showAlert(`Absensi tanggal ${data.tanggal} tersimpan untuk ${data.saved} siswa.`);
+    loadAttendanceSummary();
+  } catch (err) {
+    showAlert(err.message, "error");
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function loadAttendanceSummary() {
+  const tbody = document.getElementById("attendanceSummaryBody");
+  if (!tbody) return;
+  try {
+    const res = await apiFetch("/api/attendance/summary");
+    const data = await res.json();
+    if (!res.ok) return;
+    const rows = data.summary || [];
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan="6" class="text-center text-secondary small py-3">Belum ada siswa.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = rows.map((r) => `
+      <tr>
+        <td>${escapeHtml(r.nama)}</td>
+        <td>${r.hadir}</td><td>${r.sakit}</td><td>${r.izin}</td><td>${r.alfa}</td><td>${r.total}</td>
+      </tr>
+    `).join("");
+  } catch (err) {
+    tbody.innerHTML = '<tr><td colspan="6" class="text-center text-danger small py-3">Gagal memuat rekap absensi.</td></tr>';
+  }
+}
+
+async function loadGradeGrid() {
+  const mapel = document.getElementById("gradeMapel").value.trim();
+  const jenis = document.getElementById("gradeJenis").value;
+  if (!mapel) return showAlert("Isi mata pelajaran terlebih dahulu.", "error");
+  if (!semesterState.students.length) await loadStudents();
+  const tbody = document.getElementById("gradeTableBody");
+  try {
+    const res = await apiFetch(`/api/grades?mata_pelajaran=${encodeURIComponent(mapel)}`);
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || "Gagal memuat nilai.");
+    const valMap = {};
+    (data.grades || []).forEach((g) => { if (g.jenis === jenis) valMap[g.student_id] = g.nilai; });
+    if (!semesterState.students.length) {
+      tbody.innerHTML = '<tr><td colspan="3" class="text-center text-secondary small py-3">Belum ada siswa.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = semesterState.students.map((s) => `
+      <tr>
+        <td>${escapeHtml(s.nama)}<div class="text-secondary small">${escapeHtml(s.nis)}</div></td>
+        <td>${escapeHtml(s.kelas)}</td>
+        <td><input type="number" class="form-control form-control-sm" id="grade-${s.id}" min="0" max="100" step="0.01" value="${valMap[s.id] !== undefined ? valMap[s.id] : ""}" /></td>
+      </tr>
+    `).join("");
+  } catch (err) {
+    showAlert(err.message, "error");
+  }
+}
+
+async function saveGrades() {
+  const mapel = document.getElementById("gradeMapel").value.trim();
+  if (!mapel) return showAlert("Isi mata pelajaran terlebih dahulu.", "error");
+  const records = [];
+  semesterState.students.forEach((s) => {
+    const el = document.getElementById(`grade-${s.id}`);
+    if (el && el.value !== "") records.push({ student_id: s.id, nilai: Number(el.value) });
+  });
+  if (!records.length) return showAlert("Isi minimal satu nilai siswa.", "error");
+  const btn = document.getElementById("saveGradesBtn");
+  btn.disabled = true;
+  try {
+    const res = await apiFetch("/api/grades/bulk", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        mata_pelajaran: mapel,
+        jenis: document.getElementById("gradeJenis").value,
+        kktp: Number(document.getElementById("gradeKktp").value || 75),
+        records,
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || "Gagal menyimpan nilai.");
+    showAlert(`${data.saved} nilai berhasil disimpan.`);
+    loadGradeAnalysis();
+  } catch (err) {
+    showAlert(err.message, "error");
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function loadGradeAnalysis() {
+  const box = document.getElementById("gradeAnalysisBox");
+  const mapel = document.getElementById("gradeMapel").value.trim();
+  const kktp = Number(document.getElementById("gradeKktp").value || 75);
+  box.innerHTML = '<span class="text-secondary">Menganalisis nilai...</span>';
+  try {
+    const params = new URLSearchParams({ kktp: String(kktp) });
+    if (mapel) params.set("mata_pelajaran", mapel);
+    const res = await apiFetch(`/api/grades/analysis?${params.toString()}`);
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || "Gagal menganalisis nilai.");
+    if (!data.students || !data.students.length) {
+      box.innerHTML = '<div class="text-secondary">Belum ada siswa atau nilai untuk dianalisis.</div>';
+      return;
+    }
+    const mapelHtml = (data.mapel || []).map((m) => `
+      <tr><td>${escapeHtml(m.mata_pelajaran)}</td><td>${m.rata_rata}</td><td>${m.nilai_tertinggi}</td><td>${m.nilai_terendah}</td><td>${m.tuntas}</td><td>${m.remedial}</td></tr>
+    `).join("");
+    const siswaHtml = data.students.map((s) => `
+      <tr>
+        <td>${escapeHtml(s.nama)}</td>
+        <td>${s.rata_rata}</td>
+        <td>${escapeHtml(s.predikat)}</td>
+        <td>${(s.mapel || []).map((m) => `${escapeHtml(m.mata_pelajaran)}: ${m.rata_rata} (${m.tuntas ? "Tuntas" : "Remedial"})`).join("; ") || "-"}</td>
+      </tr>
+    `).join("");
+    box.innerHTML = `
+      <div class="alert alert-secondary py-2 mb-2">Rata-rata kelas: <b>${data.kelas_rata_rata}</b> (predikat ${escapeHtml(data.predikat_kelas)}) · Tuntas: ${data.tuntas_count} siswa · Remedial: ${data.remedial_count} siswa · KKTP: ${data.kktp}</div>
+      <div class="table-responsive mb-2"><table class="table table-sm align-middle mb-0"><thead><tr><th>Mapel</th><th>Rata-rata</th><th>Tertinggi</th><th>Terendah</th><th>Tuntas</th><th>Remedial</th></tr></thead><tbody>${mapelHtml}</tbody></table></div>
+      <div class="table-responsive"><table class="table table-sm align-middle mb-0"><thead><tr><th>Nama</th><th>Rata-rata</th><th>Predikat</th><th>Rincian Mapel</th></tr></thead><tbody>${siswaHtml}</tbody></table></div>
+    `;
+  } catch (err) {
+    box.innerHTML = `<div class="text-danger">${escapeHtml(err.message)}</div>`;
+  }
+}
+
+document.getElementById("raporForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById("generateRaporBtn");
+  const status = document.getElementById("raporStatus");
+  btn.disabled = true;
+  status.textContent = "Menyusun rapor...";
+  try {
+    const res = await apiFetch("/api/rapor/generate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        kelas: document.getElementById("raporKelas").value,
+        semester: Number(document.getElementById("raporSemester").value),
+        tahun_pelajaran: document.getElementById("raporTahun").value,
+        kktp: Number(document.getElementById("raporKktp").value || 75),
+        catatan: document.getElementById("raporCatatan").value,
+        wali_kelas: document.getElementById("raporWali").value,
+        mata_pelajaran: document.getElementById("raporMapel").value,
+        nama_dokumen: document.getElementById("raporNama").value,
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || "Gagal menyusun rapor.");
+    document.getElementById("raporResultCard").classList.remove("d-none");
+    document.getElementById("raporResultMeta").textContent =
+      `${data.jumlah_siswa} siswa · Wali kelas: ${data.wali_kelas || "-"} · Selesai dalam ${data.elapsed} detik · ${data.zip_filename}`;
+    document.getElementById("raporZip").href = data.download_zip_url;
+    document.getElementById("raporXlsx").href = data.download_xlsx_url;
+    showAlert("Rapor berhasil disusun.");
+  } catch (err) {
+    showAlert(err.message, "error");
+  } finally {
+    btn.disabled = false;
+    status.textContent = "";
+  }
+});
+
 async function deleteModule(id) {
   if (!confirm("Hapus modul ini dari pustaka cache?")) return;
   await apiFetch(`/api/modules/${id}`, { method: "DELETE" });
@@ -581,7 +1264,7 @@ document.getElementById("generatePaketForm").addEventListener("submit", async (e
   status.textContent = "Menyusun RPP, Bank Soal, dan PPT berurutan (mohon tunggu 20–45 detik)...";
 
   try {
-    const res = await apiFetch("/api/paket/generate", {
+    const res = await apiFetch("/api/jobs/paket", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -599,8 +1282,9 @@ document.getElementById("generatePaketForm").addEventListener("submit", async (e
         tema_warna: document.getElementById("paketTema").value,
       }),
     });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.detail || "Gagal menyusun Paket Ajar.");
+    const jobRes = await res.json();
+    if (!res.ok) throw new Error(jobRes.detail || "Gagal menyusun Paket Ajar.");
+    const data = await waitForJob(jobRes.job_id, (msg) => { status.textContent = msg; });
 
     document.getElementById("paketResultCard").classList.remove("d-none");
     document.getElementById("paketResultMeta").textContent =
@@ -632,7 +1316,7 @@ document.getElementById("generateRppForm").addEventListener("submit", async (e) 
   status.textContent = "Menyusun RPP via Multi-Provider AI Router...";
 
   try {
-    const res = await apiFetch("/api/rpp/generate", {
+    const res = await apiFetch("/api/jobs/rpp", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -645,13 +1329,22 @@ document.getElementById("generateRppForm").addEventListener("submit", async (e) 
         nama_dokumen: document.getElementById("rppOutName").value,
       }),
     });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.detail || "Gagal membuat RPP.");
+    const jobRes = await res.json();
+    if (!res.ok) throw new Error(jobRes.detail || "Gagal membuat RPP.");
+    const data = await waitForJob(jobRes.job_id, (msg) => { status.textContent = msg; });
 
     document.getElementById("rppResultCard").classList.remove("d-none");
     document.getElementById("rppResultMeta").textContent =
-      `Selesai dalam ${data.elapsed} detik (${data.provider_used}) · ${data.docx_filename}`;
+      `Selesai dalam ${data.elapsed} detik (${data.provider_used}) · ${data.docx_filename}` +
+      (data.pdf_filename ? ` & ${data.pdf_filename}` : "");
     document.getElementById("rppDownloadLink").href = data.download_url;
+    const rppPdfLink = document.getElementById("rppDownloadPdfLink");
+    if (data.download_pdf_url) {
+      rppPdfLink.href = data.download_pdf_url;
+      rppPdfLink.classList.remove("d-none");
+    } else {
+      rppPdfLink.classList.add("d-none");
+    }
     document.getElementById("rppOpenEditorBtn").onclick = () => {
       switchTab("history");
       openDocumentEditor(data.document_id);
@@ -676,7 +1369,7 @@ document.getElementById("generateSoalForm").addEventListener("submit", async (e)
   status.textContent = "Menyusun soal, kisi-kisi, kunci & pembahasan...";
 
   try {
-    const res = await apiFetch("/api/soal/generate", {
+    const res = await apiFetch("/api/jobs/soal", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -694,8 +1387,9 @@ document.getElementById("generateSoalForm").addEventListener("submit", async (e)
         nama_dokumen: document.getElementById("soalOutName").value,
       }),
     });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.detail || "Gagal membuat Bank Soal.");
+    const jobRes = await res.json();
+    if (!res.ok) throw new Error(jobRes.detail || "Gagal membuat Bank Soal.");
+    const data = await waitForJob(jobRes.job_id, (msg) => { status.textContent = msg; });
 
     const pgCount = (data.data.pilihan_ganda || []).length;
     const urCount = (data.data.uraian || []).length;
@@ -728,7 +1422,7 @@ document.getElementById("generatePptForm").addEventListener("submit", async (e) 
   status.textContent = "Merancang slide presentasi (.pptx & .pdf) beserta speaker notes...";
 
   try {
-    const res = await apiFetch("/api/ppt/generate", {
+    const res = await apiFetch("/api/jobs/ppt", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -742,8 +1436,9 @@ document.getElementById("generatePptForm").addEventListener("submit", async (e) 
         nama_dokumen: document.getElementById("pptOutName").value,
       }),
     });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.detail || "Gagal membuat PPT.");
+    const jobRes = await res.json();
+    if (!res.ok) throw new Error(jobRes.detail || "Gagal membuat PPT.");
+    const data = await waitForJob(jobRes.job_id, (msg) => { status.textContent = msg; });
 
     document.getElementById("pptResultCard").classList.remove("d-none");
     document.getElementById("pptResultMeta").textContent =
@@ -789,7 +1484,11 @@ function renderDocumentsTable() {
   const q = (document.getElementById("historySearchInput").value || "").trim().toLowerCase();
 
   const filtered = allDocumentsCache.filter((d) => {
-    if (activeHistoryFilter !== "all" && d.doc_type !== activeHistoryFilter) return false;
+    if (activeHistoryFilter === "perencanaan") {
+      if (!["atp", "prota", "promes"].includes(d.doc_type)) return false;
+    } else if (activeHistoryFilter !== "all" && d.doc_type !== activeHistoryFilter) {
+      return false;
+    }
     if (!q) return true;
     const hay = `${d.title} ${d.mata_pelajaran} ${d.fase_kelas} ${d.display_filename}`.toLowerCase();
     return hay.includes(q);
@@ -801,7 +1500,7 @@ function renderDocumentsTable() {
   }
 
   tbody.innerHTML = filtered.map((d) => {
-    const editBtn = d.doc_type !== "paket"
+    const editBtn = ["rpp", "soal", "ppt"].includes(d.doc_type)
       ? `<button class="btn btn-outline-secondary btn-sm" onclick="openDocumentEditor(${d.id})">Edit</button>`
       : "";
     const docxBtn = d.download_url ? `<a class="btn btn-success btn-sm" href="${d.download_url}" download>.docx</a>` : "";
@@ -828,6 +1527,7 @@ function renderDocumentsTable() {
         <td class="text-end pe-3">
           <div class="d-inline-flex flex-wrap gap-1 justify-content-end">
             ${editBtn}${docxBtn}${xlsxBtn}${pptxBtn}${pdfBtn}${zipBtn}
+            <button class="btn btn-outline-primary btn-sm" onclick="shareDocument(${d.id})" title="Buat tautan berbagi publik (7 hari)">Bagikan</button>
             <button class="btn btn-outline-danger btn-sm" onclick="deleteDocument(${d.id})">Hapus</button>
           </div>
         </td>
@@ -843,14 +1543,120 @@ async function openDocumentEditor(id) {
 
   currentEditingId = id;
   currentEditingData = detail.data;
+  currentEditorDetail = detail;
 
   document.getElementById("editorRppCard").classList.add("d-none");
   document.getElementById("editorSoalCard").classList.add("d-none");
   document.getElementById("editorPptCard").classList.add("d-none");
+  document.getElementById("editorVersionsCard").classList.add("d-none");
 
   if (detail.doc_type === "soal") openSoalEditor(detail);
   else if (detail.doc_type === "ppt") openPptEditor(detail);
   else if (detail.doc_type === "rpp") openRppEditor(detail);
+  if (detail.doc_type !== "paket") loadDocumentVersions(id);
+}
+
+async function loadDocumentVersions(docId) {
+  const body = document.getElementById("editorVersionsBody");
+  if (!body) return;
+  try {
+    const res = await apiFetch(`/api/documents/${docId}/versions`);
+    const data = await res.json();
+    const versions = data.versions || [];
+    const card = document.getElementById("editorVersionsCard");
+    if (!versions.length) {
+      body.innerHTML = '<tr><td colspan="3" class="text-center text-secondary small py-3">Belum ada versi tersimpan. Versi muncul setelah dokumen disunting.</td></tr>';
+      card.classList.remove("d-none");
+      return;
+    }
+    body.innerHTML = versions.map((v) => `
+      <tr>
+        <td class="text-secondary small text-nowrap">${escapeHtml(v.created_at)}</td>
+        <td class="small">${escapeHtml(v.title)}</td>
+        <td class="text-end pe-3">
+          <button class="btn btn-outline-secondary btn-sm" onclick="restoreDocumentVersion(${docId}, ${v.id})">Pulihkan</button>
+        </td>
+      </tr>
+    `).join("");
+    card.classList.remove("d-none");
+  } catch (err) {
+    body.innerHTML = '<tr><td colspan="3" class="text-center text-danger small py-3">Gagal memuat riwayat versi.</td></tr>';
+  }
+}
+
+async function restoreDocumentVersion(docId, versionId) {
+  if (!confirm("Pulihkan dokumen ke versi ini? Isi saat ini akan disimpan sebagai versi baru.")) return;
+  try {
+    const res = await apiFetch(`/api/documents/${docId}/versions/${versionId}/restore`, { method: "POST" });
+    const out = await res.json();
+    if (!res.ok) throw new Error(out.detail || "Gagal memulihkan versi.");
+    showAlert("Dokumen berhasil dipulihkan ke versi lama dan file dirender ulang.");
+    await openDocumentEditor(docId);
+    loadDocuments();
+  } catch (err) {
+    showAlert(err.message, "error");
+  }
+}
+
+async function shareDocument(id) {
+  try {
+    const res = await apiFetch(`/api/documents/${id}/share`, { method: "POST" });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || "Gagal membuat tautan berbagi.");
+    const link = data.share_url;
+    try {
+      await navigator.clipboard.writeText(link);
+      showAlert(`Tautan berbagi disalin (berlaku s.d. ${data.expires_at}).`);
+    } catch {
+      prompt(`Tautan berbagi (berlaku s.d. ${data.expires_at}):`, link);
+    }
+  } catch (err) {
+    showAlert(err.message, "error");
+  }
+}
+
+async function importSoalFromEditor() {
+  if (!currentEditingId || !currentEditingData) return;
+  const btn = document.getElementById("soalImportBtn");
+  const fileInput = document.getElementById("soalImportFile");
+  const text = document.getElementById("soalImportText").value;
+  const file = fileInput.files[0];
+  if (!file && !text.trim()) return showAlert("Pilih file soal atau tempel teks soal terlebih dahulu.", "error");
+  btn.disabled = true;
+  try {
+    const fd = new FormData();
+    if (file) fd.append("file", file);
+    fd.append("text", text);
+    const res = await apiFetch("/api/soal/import", { method: "POST", body: fd });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || "Gagal mengimpor soal.");
+    const existing = currentEditingData.pilihan_ganda || [];
+    const merged = existing.concat((data.items || []).map((q, idx) => ({
+      nomor: existing.length + idx + 1,
+      indikator: q.indikator || "Impor soal lama",
+      level_kognitif: "C2",
+      tingkat_kesulitan: "Sedang",
+      pertanyaan: q.pertanyaan,
+      opsi_a: q.opsi_a,
+      opsi_b: q.opsi_b,
+      opsi_c: q.opsi_c,
+      opsi_d: q.opsi_d,
+      opsi_e: q.opsi_e || "",
+      kunci_jawaban: q.kunci_jawaban || "A",
+      pembahasan: q.pembahasan || "",
+      skor: 1,
+    })));
+    currentEditingData.pilihan_ganda = merged;
+    if (currentEditorDetail) currentEditorDetail.data = currentEditingData;
+    document.getElementById("soalImportText").value = "";
+    fileInput.value = "";
+    openSoalEditor(currentEditorDetail);
+    showAlert(`${data.count} soal berhasil diimpor. Klik Simpan & Render Ulang untuk menyimpan.`);
+  } catch (err) {
+    showAlert(err.message, "error");
+  } finally {
+    btn.disabled = false;
+  }
 }
 
 function openRppEditor(detail) {
@@ -863,6 +1669,13 @@ function openRppEditor(detail) {
   document.getElementById("edRingkasan").value = detail.data.lampiran.ringkasan_materi || "";
   document.getElementById("edLKPD").value = (detail.data.lampiran.tugas_lkpd || []).join("\n");
   document.getElementById("edRppDownloadLink").href = detail.download_url;
+  const edPdfLink = document.getElementById("edRppDownloadPdfLink");
+  if (detail.download_pdf_url) {
+    edPdfLink.href = detail.download_pdf_url;
+    edPdfLink.classList.remove("d-none");
+  } else {
+    edPdfLink.classList.add("d-none");
+  }
   const card = document.getElementById("editorRppCard");
   card.classList.remove("d-none");
   card.scrollIntoView({ behavior: "smooth" });
@@ -891,7 +1704,35 @@ async function saveEditedRpp() {
     });
     const out = await res.json();
     if (!res.ok) throw new Error(out.detail || "Gagal menyimpan perubahan.");
-    showAlert("Perubahan RPP disimpan dan file Word (.docx) dirender ulang.");
+    if (out.download_pdf_url) {
+      const pdfLink = document.getElementById("edRppDownloadPdfLink");
+      pdfLink.href = out.download_pdf_url;
+      pdfLink.classList.remove("d-none");
+    }
+    showAlert("Perubahan RPP disimpan dan file Word (.docx) & PDF (.pdf) dirender ulang.");
+    loadDocuments();
+  } catch (err) {
+    showAlert(err.message, "error");
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function regenerateRppSection() {
+  if (!currentEditingId) return;
+  const bagian = document.getElementById("edRegenBagian").value;
+  const btn = document.getElementById("regenRppBtn");
+  btn.disabled = true;
+  try {
+    const res = await apiFetch(`/api/documents/${currentEditingId}/regenerate-section`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ bagian }),
+    });
+    const out = await res.json();
+    if (!res.ok) throw new Error(out.detail || "Gagal menyusun ulang bagian RPP.");
+    showAlert(`Bagian '${bagian}' berhasil disusun ulang (${out.provider_used}) dan file dirender ulang.`);
+    await openDocumentEditor(currentEditingId);
     loadDocuments();
   } catch (err) {
     showAlert(err.message, "error");
@@ -1089,9 +1930,11 @@ async function deleteDocument(id) {
     document.getElementById("editorRppCard").classList.add("d-none");
     document.getElementById("editorSoalCard").classList.add("d-none");
     document.getElementById("editorPptCard").classList.add("d-none");
+    document.getElementById("editorVersionsCard").classList.add("d-none");
   }
   loadDocuments();
 }
 
 // Inisialisasi awal
+handleResetTokenFromUrl();
 checkAuthStatus();

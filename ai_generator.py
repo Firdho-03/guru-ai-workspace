@@ -2,13 +2,39 @@ import json
 import os
 import re
 import time
-from typing import Any, Tuple
+from typing import Any, Optional, Tuple
 from dotenv import load_dotenv
 from openai import OpenAI
 from pydantic import ValidationError
 from schemas import ModulAjarRPP
 
 load_dotenv()
+
+DEFAULT_MAX_MODULE_TEXT_CHARS = 60000
+
+
+def get_max_module_text_chars() -> int:
+    """Batas panjang teks modul yang dikirim ke AI (bisa diatur lewat MAX_MODULE_TEXT_CHARS)."""
+    raw = os.getenv("MAX_MODULE_TEXT_CHARS", str(DEFAULT_MAX_MODULE_TEXT_CHARS)).strip()
+    try:
+        value = int(raw)
+    except ValueError:
+        return DEFAULT_MAX_MODULE_TEXT_CHARS
+    return value
+
+
+def limit_module_text(module_text: str, max_chars: Optional[int] = None) -> str:
+    """Potong teks modul agar tidak melebihi batas karakter sebelum dikirim ke LLM."""
+    if max_chars is None:
+        max_chars = get_max_module_text_chars()
+    if max_chars <= 0 or len(module_text) <= max_chars:
+        return module_text
+    marker = "\n\n[... teks modul dipotong ...]"
+    if max_chars <= len(marker):
+        return module_text[:max_chars]
+    keep = max_chars - len(marker)
+    return module_text[:keep] + marker
+
 
 JSON_TEMPLATE_EXAMPLE = """{
   "identitas": {
@@ -131,8 +157,13 @@ def _to_list_str(val: Any) -> list:
     if isinstance(val, list):
         return [str(x).strip() for x in val if str(x).strip()]
     if isinstance(val, str):
-        lines = [re.sub(r"^[\-\*\•\d\.\)\s]+", "", line).strip() for line in val.splitlines()]
-        return [line for line in lines if line]
+        lines = []
+        for line in val.splitlines():
+            # Hanya buang penanda daftar ("- ", "* ", "• ", "1. ", "2) "), bukan angka isi teks.
+            cleaned = re.sub(r"^(?:[\-\*\u2022]\s*|\d+[\.\)]\s+)", "", line).strip()
+            if cleaned:
+                lines.append(cleaned)
+        return lines
     return []
 
 
@@ -238,7 +269,30 @@ def _normalize_rpp_payload(data: Any, user_config: dict) -> dict:
     return data
 
 
+def _get_jenjang_guidance(fase_kelas: str) -> str:
+    """Panduan gaya bahasa dan aktivitas sesuai jenjang (SD/SMP/SMA/SMK)."""
+    teks = (fase_kelas or "").lower()
+    if re.search(r"fase\s*d\b|\bsmp\b|\bmts\b|kelas\s*(vii|viii|ix)\b", teks):
+        return (
+            "Jenjang SMP/MTs: gunakan bahasa yang jelas, contoh semi-konkret, aktivitas berkelompok, "
+            "dan tingkat abstraksi sedang."
+        )
+    if re.search(r"fase\s*e\b|fase\s*f\b|\bsma\b|\bsmk\b|\bma\b|kelas\s*(x|xi|xii)\b", teks):
+        return (
+            "Jenjang SMA/SMK/MA: gunakan bahasa akademis, contoh kontekstual dan aplikatif, "
+            "serta dorong analisis, argumentasi, dan penerapan."
+        )
+    if re.search(r"fase\s*[abc]\b|\bsd\b|\bmi\b|kelas\s*(i|ii|iii|iv|v|vi)\b", teks):
+        return (
+            "Jenjang SD/MI: gunakan bahasa sederhana, kegiatan konkret dan menyenangkan, contoh sehari-hari, "
+            "serta langkah pendek dan bertahap."
+        )
+    return "Sesuaikan bahasa, tingkat abstraksi, dan aktivitas dengan fase/kelas pada parameter."
+
+
 def _build_prompts(module_text: str, user_config: dict) -> Tuple[str, str]:
+    module_text = limit_module_text(module_text)
+    jenjang = _get_jenjang_guidance(user_config.get("fase_kelas", ""))
     system_instruction = (
         "Anda adalah pakar kurikulum dan penyusun Modul Ajar / RPP Kurikulum Merdeka di Indonesia.\n"
         "ATURAN WAJIB:\n"
@@ -246,7 +300,8 @@ def _build_prompts(module_text: str, user_config: dict) -> Tuple[str, str]:
         "2. Jika parameter 'Mata Pelajaran' atau 'Topik Materi' berisi 'Otomatis' atau kosong, WAJIB tentukan nama mata pelajaran dan judul topik yang akurat berdasarkan teks modul—JANGAN menulis teks placeholder seperti 'Sesuai Isi Modul'.\n"
         "3. Tulis aktivitas guru dan siswa secara operasional, konkret, dan detail (sebutkan konsep, contoh, atau bagian materi nyata dari modul), minimal 4 tahap sintaks di kegiatan inti.\n"
         "4. Semua field `durasi_menit` WAJIB berupa angka integer murni (contoh: 15, bukan '15 menit').\n"
-        "5. Kembalikan HANYA 1 objek JSON murni dengan NAMA KEY PERSIS SAMA seperti struktur berikut (tanpa teks pembuka/penutup, tanpa markdown):\n"
+        f"5. PENYESUAIAN JENJANG ({user_config.get('fase_kelas', '-')}): {jenjang}\n"
+        "6. Kembalikan HANYA 1 objek JSON murni dengan NAMA KEY PERSIS SAMA seperti struktur berikut (tanpa teks pembuka/penutup, tanpa markdown):\n"
         f"{JSON_TEMPLATE_EXAMPLE}"
     )
 
@@ -405,6 +460,226 @@ def _get_active_routes() -> list:
                 })
 
     return routes
+
+
+RPP_SECTION_SPECS = {
+    "tujuan_pembelajaran": {
+        "label": "Tujuan Pembelajaran",
+        "instruksi": (
+            "Buat 3-4 tujuan pembelajaran terukur dengan kata kerja operasional. "
+            "Format JSON: {\"nilai\": [\"tujuan 1\", \"tujuan 2\", ...]}."
+        ),
+    },
+    "pertanyaan_pemantik": {
+        "label": "Pertanyaan Pemantik",
+        "instruksi": (
+            "Buat 3 pertanyaan pemantik kontekstual yang memicu diskusi. "
+            "Format JSON: {\"nilai\": [\"pertanyaan 1\", \"pertanyaan 2\", \"pertanyaan 3\"]}."
+        ),
+    },
+    "ringkasan_materi": {
+        "label": "Ringkasan Materi",
+        "instruksi": (
+            "Tulis ringkasan materi mendalam 2-3 paragraf yang bersumber dari modul. "
+            "Format JSON: {\"nilai\": \"teks ringkasan\"}."
+        ),
+    },
+    "tugas_lkpd": {
+        "label": "Tugas LKPD",
+        "instruksi": (
+            "Buat 4-5 instruksi kerja atau soal praktik LKPD berdasarkan modul. "
+            "Format JSON: {\"nilai\": [\"instruksi 1\", ...]}."
+        ),
+    },
+    "glosarium": {
+        "label": "Glosarium",
+        "instruksi": (
+            "Buat 4-6 istilah penting dari modul beserta definisinya. "
+            "Format JSON: {\"nilai\": [{\"istilah\": \"...\", \"definisi\": \"...\"}]}."
+        ),
+    },
+    "asesmen": {
+        "label": "Asesmen dan Rubrik",
+        "instruksi": (
+            "Susun ulang asesmen diagnostik, formatif, sumatif, dan rubrik penilaian minimal 3 aspek. "
+            "Format JSON: {\"nilai\": {\"diagnostik\": \"...\", \"formatif\": \"...\", \"sumatif\": \"...\", "
+            "\"rubrik_penilaian\": [{\"aspek\": \"...\", \"sangat_baik\": \"...\", \"baik\": \"...\", "
+            "\"cukup\": \"...\", \"perlu_bimbingan\": \"...\"}]}}."
+        ),
+    },
+    "pengayaan_remedial": {
+        "label": "Pengayaan dan Remedial",
+        "instruksi": (
+            "Susun ulang pengayaan dan remedial. "
+            "Format JSON: {\"nilai\": {\"pengayaan\": \"...\", \"remedial\": \"...\"}}."
+        ),
+    },
+    "refleksi": {
+        "label": "Refleksi",
+        "instruksi": (
+            "Susun ulang 2-3 pertanyaan refleksi guru dan 2-3 pertanyaan refleksi siswa. "
+            "Format JSON: {\"nilai\": {\"refleksi_guru\": [\"...\"], \"refleksi_siswa\": [\"...\"]}}."
+        ),
+    },
+}
+
+
+def _get_rpp_section_value(rpp_data: ModulAjarRPP, bagian: str):
+    if bagian in ("tujuan_pembelajaran", "pertanyaan_pemantik"):
+        return getattr(rpp_data.komponen_inti, bagian)
+    if bagian in ("ringkasan_materi", "tugas_lkpd", "glosarium"):
+        return getattr(rpp_data.lampiran, bagian)
+    return getattr(rpp_data, bagian)
+
+
+def _set_rpp_section_value(rpp_data: ModulAjarRPP, bagian: str, value: dict) -> ModulAjarRPP:
+    data = rpp_data.model_dump()
+    if bagian in ("tujuan_pembelajaran", "pertanyaan_pemantik"):
+        data["komponen_inti"][bagian] = value
+    elif bagian in ("ringkasan_materi", "tugas_lkpd", "glosarium"):
+        data["lampiran"][bagian] = value
+    else:
+        data[bagian] = value
+    return ModulAjarRPP.model_validate(data)
+
+
+def _call_openai_json(
+    provider_name: str,
+    base_url: str,
+    api_key: str,
+    model_name: str,
+    system_instruction: str,
+    user_prompt: str,
+    use_json_mode: bool = True,
+) -> str:
+    extra_headers = {}
+    if provider_name == "OpenRouter":
+        extra_headers = {"HTTP-Referer": "http://localhost:8000", "X-Title": "Guru AI MVP"}
+    client = OpenAI(api_key=api_key, base_url=base_url, timeout=90.0)
+    kwargs = {
+        "model": model_name,
+        "messages": [
+            {"role": "system", "content": system_instruction},
+            {"role": "user", "content": user_prompt},
+        ],
+        "temperature": 0.35,
+    }
+    if use_json_mode:
+        kwargs["response_format"] = {"type": "json_object"}
+    if extra_headers:
+        kwargs["extra_headers"] = extra_headers
+    response = client.chat.completions.create(**kwargs)
+    return response.choices[0].message.content or ""
+
+
+def _call_gemini_json(
+    api_key: str,
+    model_name: str,
+    system_instruction: str,
+    user_prompt: str,
+) -> str:
+    from google import genai
+    from google.genai import types
+
+    client = genai.Client(api_key=api_key)
+    response = client.models.generate_content(
+        model=model_name,
+        contents=user_prompt,
+        config=types.GenerateContentConfig(
+            system_instruction=system_instruction,
+            response_mime_type="application/json",
+            temperature=0.35,
+        ),
+    )
+    return response.text or ""
+
+
+def regenerate_rpp_section(
+    module_text: str,
+    rpp_data: ModulAjarRPP,
+    bagian: str,
+    user_config: dict,
+) -> Tuple[ModulAjarRPP, str]:
+    """Menyusun ulang satu bagian RPP saja memakai AI, lalu menggabungkannya ke data lama."""
+    bagian = bagian.strip().lower()
+    if bagian not in RPP_SECTION_SPECS:
+        raise ValueError(
+            "Bagian tidak dikenal. Pilihan: " + ", ".join(RPP_SECTION_SPECS.keys())
+        )
+
+    routes = _get_active_routes()
+    if not routes:
+        raise EnvironmentError("Belum ada API key yang aktif di file .env.")
+
+    spec = RPP_SECTION_SPECS[bagian]
+    current_value = _get_rpp_section_value(rpp_data, bagian)
+    if hasattr(current_value, "model_dump"):
+        current_value = current_value.model_dump()
+    elif isinstance(current_value, list) and current_value and hasattr(current_value[0], "model_dump"):
+        current_value = [item.model_dump() for item in current_value]
+
+    jenjang = _get_jenjang_guidance(rpp_data.identitas.fase_kelas)
+    system_instruction = (
+        "Anda adalah penyusun Modul Ajar / RPP Kurikulum Merdeka di Indonesia.\n"
+        "Susun ulang HANYA bagian yang diminta berdasarkan teks modul referensi.\n"
+        f"Panduan jenjang: {jenjang}\n"
+        "Kembalikan HANYA satu objek JSON murni tanpa markdown.\n"
+        f"{spec['instruksi']}"
+    )
+    user_prompt = (
+        f"[KONTEKS RPP]\n"
+        f"Mata Pelajaran: {rpp_data.identitas.mata_pelajaran}\n"
+        f"Topik Materi: {rpp_data.identitas.topik_materi}\n"
+        f"Fase / Kelas: {rpp_data.identitas.fase_kelas}\n"
+        f"Model Pembelajaran: {rpp_data.identitas.model_pembelajaran}\n"
+        f"[ISI SAAT INI untuk {spec['label']}]\n{json.dumps(current_value, ensure_ascii=False)}\n\n"
+        f"[TEKS MODUL REFERENSI]\n{limit_module_text(module_text)}\n"
+    )
+
+    error_logs = []
+    for route in routes:
+        label = f"{route['provider']} ({route['model']})"
+        print(f"[Regenerate {bagian}] Mencoba {label}...")
+        try:
+            if route["type"] == "openai":
+                raw = _call_openai_json(
+                    provider_name=route["provider"],
+                    base_url=route["base_url"],
+                    api_key=route["api_key"],
+                    model_name=route["model"],
+                    system_instruction=system_instruction,
+                    user_prompt=user_prompt,
+                    use_json_mode=route["use_json_mode"],
+                )
+            else:
+                raw = _call_gemini_json(
+                    api_key=route["api_key"],
+                    model_name=route["model"],
+                    system_instruction=system_instruction,
+                    user_prompt=user_prompt,
+                )
+            parsed = json.loads(_extract_clean_json(raw))
+            if not isinstance(parsed, dict) or "nilai" not in parsed:
+                raise ValueError("JSON tidak memiliki key 'nilai'.")
+            updated = _set_rpp_section_value(rpp_data, bagian, parsed["nilai"])
+            print(f"[Regenerate {bagian}] BERHASIL menggunakan {label}")
+            return updated, label
+        except ValidationError as ve:
+            detail = "; ".join(
+                f"{'.'.join(str(x) for x in err['loc'])}: {err['msg']}" for err in ve.errors()[:4]
+            )
+            msg = f"{label} -> JSON tidak sesuai skema ({ve.error_count()} error: {detail})"
+            print(f"  [Lewati] {msg}")
+            error_logs.append(msg)
+        except Exception as e:
+            msg = f"{label} -> {type(e).__name__}: {str(e)[:180]}"
+            print(f"  [Lewati] {msg}")
+            error_logs.append(msg)
+            time.sleep(1)
+
+    raise RuntimeError(
+        f"Semua provider/model gagal menyusun ulang bagian {bagian}:\n- " + "\n- ".join(error_logs)
+    )
 
 
 def generate_rpp_from_module(

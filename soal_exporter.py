@@ -429,6 +429,17 @@ def _style_sheet(ws, headers, widths):
     return body_font, border
 
 
+def _safe_xlsx_value(value):
+    """Cegah formula injection: teks yang diawali =, +, -, @ diberi awalan apostrof."""
+    if isinstance(value, str) and value[:1] in ("=", "+", "-", "@", "\t", "\r"):
+        return "'" + value
+    return value
+
+
+def _safe_row(values):
+    return [_safe_xlsx_value(v) for v in values]
+
+
 def export_soal_to_xlsx(soal_data: PaketBankSoal, output_path: str):
     os.makedirs(os.path.dirname(output_path), exist_ok=True)
     wb = Workbook()
@@ -443,10 +454,10 @@ def export_soal_to_xlsx(soal_data: PaketBankSoal, output_path: str):
     )
     no = 1
     for s in soal_data.pilihan_ganda:
-        ws_kisi.append([no, "Pilihan Ganda", s.indikator, s.level_kognitif, s.tingkat_kesulitan, s.nomor, s.skor])
+        ws_kisi.append(_safe_row([no, "Pilihan Ganda", s.indikator, s.level_kognitif, s.tingkat_kesulitan, s.nomor, s.skor]))
         no += 1
     for u in soal_data.uraian:
-        ws_kisi.append([no, "Uraian", u.indikator, u.level_kognitif, u.tingkat_kesulitan, u.nomor, u.skor_maksimal])
+        ws_kisi.append(_safe_row([no, "Uraian", u.indikator, u.level_kognitif, u.tingkat_kesulitan, u.nomor, u.skor_maksimal]))
         no += 1
 
     # Sheet 2: Pilihan Ganda
@@ -457,10 +468,10 @@ def export_soal_to_xlsx(soal_data: PaketBankSoal, output_path: str):
         [6, 44, 24, 24, 24, 24, 24, 8, 9, 12, 8, 40],
     )
     for s in soal_data.pilihan_ganda:
-        ws_pg.append([
+        ws_pg.append(_safe_row([
             s.nomor, s.pertanyaan, s.opsi_a, s.opsi_b, s.opsi_c, s.opsi_d, s.opsi_e,
             s.kunci_jawaban, s.level_kognitif, s.tingkat_kesulitan, s.skor, s.pembahasan,
-        ])
+        ]))
 
     # Sheet 3: Uraian
     ws_ur = wb.create_sheet("Uraian")
@@ -470,10 +481,10 @@ def export_soal_to_xlsx(soal_data: PaketBankSoal, output_path: str):
         [6, 44, 42, 42, 10, 12, 14],
     )
     for u in soal_data.uraian:
-        ws_ur.append([
+        ws_ur.append(_safe_row([
             u.nomor, u.pertanyaan, u.kunci_jawaban, u.pedoman_penskoran,
             u.level_kognitif, u.tingkat_kesulitan, u.skor_maksimal,
-        ])
+        ]))
 
     # Terapkan wrap text & border ke seluruh baris data
     for ws in (ws_kisi, ws_pg, ws_ur):

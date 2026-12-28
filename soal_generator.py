@@ -8,9 +8,11 @@ from pydantic import ValidationError
 from ai_generator import (
     _extract_clean_json,
     _get_active_routes,
+    _get_jenjang_guidance,
     _to_int,
     _to_list_str,
     _to_str,
+    limit_module_text,
 )
 from soal_schemas import PaketBankSoal
 
@@ -72,15 +74,16 @@ def _strip_option_prefix(text: str) -> str:
 
 
 def _clean_kunci_pg(raw: Any, jumlah_opsi: int) -> str:
+    """Ambil huruf kunci dari variasi output AI. Kembalikan '' jika tidak jelas."""
     valid = "ABCDE" if jumlah_opsi >= 5 else "ABCD"
-    text = _to_str(raw).upper()
-    match = re.search(rf"\b([{valid}])\b", text)
-    if match:
-        return match.group(1)
-    for ch in text:
-        if ch in valid:
-            return ch
-    return "A"
+    text = _to_str(raw).upper().strip()
+    if not text:
+        return ""
+    explicit = re.search(rf"(?:JAWABAN|KUNCI|OPSI)\s*[:\-]?\s*\(?([{valid}])\)?(?![A-Z])", text)
+    if explicit:
+        return explicit.group(1)
+    standalone = re.search(rf"(?<![A-Z])([{valid}])(?![A-Z])", text)
+    return standalone.group(1) if standalone else ""
 
 
 def _normalize_soal_payload(data: Any, user_config: dict) -> dict:
@@ -145,6 +148,12 @@ def _normalize_soal_payload(data: Any, user_config: dict) -> dict:
                 else ""
             )
 
+            kunci = _clean_kunci_pg(item.get("kunci_jawaban"), jumlah_opsi)
+            if not kunci:
+                raise ValueError(
+                    f"Kunci jawaban soal pilihan ganda nomor {idx} tidak valid: "
+                    f"{item.get('kunci_jawaban')!r}"
+                )
             clean_pg.append({
                 "nomor": idx,
                 "indikator": _to_str(item.get("indikator"), "Peserta didik dapat menjawab pertanyaan sesuai materi."),
@@ -156,7 +165,7 @@ def _normalize_soal_payload(data: Any, user_config: dict) -> dict:
                 "opsi_c": opsi_c,
                 "opsi_d": opsi_d,
                 "opsi_e": opsi_e,
-                "kunci_jawaban": _clean_kunci_pg(item.get("kunci_jawaban"), jumlah_opsi),
+                "kunci_jawaban": kunci,
                 "pembahasan": _to_str(item.get("pembahasan"), "-"),
                 "skor": _to_int(item.get("skor"), 1),
             })
@@ -200,6 +209,7 @@ def _normalize_soal_payload(data: Any, user_config: dict) -> dict:
 
 
 def _build_soal_prompts(module_text: str, user_config: dict) -> Tuple[str, str]:
+    module_text = limit_module_text(module_text)
     jumlah_pg = int(user_config.get("jumlah_pg", 10))
     jumlah_uraian = int(user_config.get("jumlah_uraian", 5))
     jumlah_opsi = int(user_config.get("jumlah_opsi", 4))
@@ -217,6 +227,7 @@ def _build_soal_prompts(module_text: str, user_config: dict) -> Tuple[str, str]:
             f"Gunakan gaya/konteks berikut sebagai acuan variasi (jangan menyalin mentah tanpa penyesuaian):\n{ref_lama}\n"
         )
 
+    jenjang = _get_jenjang_guidance(user_config.get("fase_kelas", ""))
     system_instruction = (
         "Anda adalah pakar asesmen pendidikan dan penyusun Bank Soal serta Kisi-Kisi Kurikulum Merdeka di Indonesia.\n"
         "ATURAN WAJIB:\n"
@@ -225,7 +236,8 @@ def _build_soal_prompts(module_text: str, user_config: dict) -> Tuple[str, str]:
         f"3. {opsi_rule}\n"
         "4. Pastikan pengecoh (distraktor) logis, homogen, hanya ada 1 jawaban benar yang pasti, dan sebaran kunci jawaban merata.\n"
         "5. Jika Mata Pelajaran atau Topik Materi kosong/'Otomatis', tentukan secara akurat dari teks modul.\n"
-        "6. Kembalikan HANYA 1 objek JSON murni dengan NAMA KEY PERSIS SAMA seperti struktur berikut (tanpa markdown):\n"
+        f"6. PENYESUAIAN JENJANG ({user_config.get('fase_kelas', '-')}): {jenjang}\n"
+        "7. Kembalikan HANYA 1 objek JSON murni dengan NAMA KEY PERSIS SAMA seperti struktur berikut (tanpa markdown):\n"
         f"{SOAL_JSON_TEMPLATE}"
     )
 

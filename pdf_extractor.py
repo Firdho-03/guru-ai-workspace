@@ -1,8 +1,10 @@
 import os
+import threading
 from typing import Optional
 import pymupdf
 
 _ocr_engine = None
+_ocr_lock = threading.Lock()
 SUPPORTED_EXTENSIONS = (".pdf", ".docx", ".txt")
 
 
@@ -10,9 +12,11 @@ def _get_ocr_engine():
     """Lazy-load RapidOCR agar tidak memakan memori saat memproses PDF teks biasa."""
     global _ocr_engine
     if _ocr_engine is None:
-        from rapidocr_onnxruntime import RapidOCR
-        print("Memuat mesin OCR lokal (RapidOCR)...")
-        _ocr_engine = RapidOCR()
+        with _ocr_lock:
+            if _ocr_engine is None:
+                from rapidocr_onnxruntime import RapidOCR
+                print("Memuat mesin OCR lokal (RapidOCR)...")
+                _ocr_engine = RapidOCR()
     return _ocr_engine
 
 
