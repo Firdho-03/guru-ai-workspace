@@ -6,11 +6,11 @@
   <title>Guru AI — Ruang Kerja Perangkat Ajar Kurikulum Merdeka</title>
   <link rel="manifest" href="/manifest.json" />
   <link rel="icon" href="/static/icon.svg" type="image/svg+xml" />
-  <meta name="theme-color" content="#1e3a5f" />
+  <meta name="theme-color" content="#173d31" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Newsreader:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
 
   <!-- Bootstrap 5.3 + Bootstrap Icons -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous" />
@@ -23,176 +23,265 @@
   <div id="landingView">
     <nav class="navbar navbar-expand-lg sticky-top lp-navbar py-2">
       <div class="container">
-        <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="#">
-          <img src="/static/icon.svg" alt="Logo" width="30" height="30" />
-          <span>Guru AI</span>
+        <a class="navbar-brand lp-brand d-flex align-items-center gap-2" href="#">
+          <span class="lp-brand-mark"><img src="/static/icon.svg" alt="" width="22" height="22" /></span>
+          <span class="lp-brand-text">Guru<span>AI</span></span>
         </a>
-        <div class="d-none d-lg-flex gap-4 small fw-medium text-secondary">
-          <a href="#fitur" class="text-decoration-none text-secondary">Kemampuan</a>
-          <a href="#alur" class="text-decoration-none text-secondary">Alur Kerja</a>
+        <div class="d-none d-lg-flex align-items-center gap-1 lp-nav-links">
+          <a href="#fitur" class="lp-nav-link">Kemampuan</a>
+          <a href="#semester" class="lp-nav-link">Satu Semester</a>
+          <a href="#alur" class="lp-nav-link">Alur Kerja</a>
         </div>
         <div class="d-flex align-items-center gap-2">
-          <button type="button" class="btn btn-outline-secondary btn-sm" onclick="toggleTheme()" title="Ganti Tema">
+          <button type="button" class="btn btn-ghost btn-sm lp-icon-btn" onclick="toggleTheme()" title="Ganti Tema" aria-label="Ganti Tema">
             <i class="bi bi-circle-half js-theme-icon"></i>
           </button>
-          <button type="button" class="btn btn-outline-secondary btn-sm px-3" onclick="openAuthModal('login')">Masuk</button>
-          <button type="button" class="btn btn-primary btn-sm px-3" onclick="openAuthModal('register')">Daftar</button>
+          <button type="button" class="btn btn-ghost btn-sm px-3 d-none d-sm-inline-flex" onclick="openAuthModal('login')">Masuk</button>
+          <button type="button" class="btn btn-primary btn-sm px-3 lp-cta-sm" onclick="openAuthModal('register')">
+            Mulai gratis <i class="bi bi-arrow-up-right ms-1"></i>
+          </button>
         </div>
       </div>
     </nav>
 
     <section class="lp-hero">
-      <div class="container">
+      <div class="lp-hero-glow" aria-hidden="true"></div>
+      <div class="container position-relative">
         <div class="row align-items-center g-5">
           <div class="col-lg-6">
-            <span class="badge rounded-pill text-bg-secondary bg-opacity-25 text-body border mb-3 px-3 py-2 fw-semibold">
-              <i class="bi bi-journal-check me-1"></i> Kurikulum Merdeka · Ruang Kerja Guru
-            </span>
-            <h1 class="lp-hero-title mb-3">Satu modul ajar, seluruh perangkat mengajar siap cetak.</h1>
-            <p class="lead text-secondary fs-6 mb-4">
-              Unggah buku atau modul referensi dalam format PDF, Word, atau teks. Guru AI menyusun Modul Ajar (RPP),
-              Bank Soal beserta kisi-kisi, hingga dek presentasi kelas—lengkap dengan kop surat resmi sekolah Anda.
+            <div class="lp-eyebrow mb-4">
+              <span class="lp-eyebrow-dot"></span>
+              Ruang kerja guru · Kurikulum Merdeka
+            </div>
+            <h1 class="lp-hero-title mb-4">
+              Satu modul ajar.<br />
+              <em>Seluruh semester</em> beres.
+            </h1>
+            <p class="lp-hero-lead mb-4">
+              Unggah buku atau modul referensi sekali. Guru AI menyusun ATP, Prota, Promes, Modul Ajar,
+              Bank Soal, presentasi, sampai rapor — rapi dengan kop sekolah Anda dan siap dicetak.
             </p>
-            <div class="d-flex flex-wrap gap-2 mb-4">
-              <button type="button" class="btn btn-primary btn-lg px-4 fs-6" onclick="openAuthModal('register')">
-                Mulai Ruang Kerja <i class="bi bi-arrow-right ms-1"></i>
+            <div class="d-flex flex-wrap align-items-center gap-3 mb-4">
+              <button type="button" class="btn btn-primary btn-lg lp-btn-main" onclick="openAuthModal('register')">
+                Mulai Ruang Kerja <i class="bi bi-arrow-right ms-2"></i>
               </button>
-              <button type="button" class="btn btn-outline-secondary btn-lg px-4 fs-6" onclick="openAuthModal('login')">
+              <button type="button" class="btn btn-outline-secondary btn-lg lp-btn-ghost" onclick="openAuthModal('login')">
                 Masuk ke Akun
               </button>
             </div>
-            <div class="d-flex flex-wrap gap-3 pt-3 border-top small text-secondary">
-              <span><i class="bi bi-check2 text-success me-1"></i>OCR Lokal PDF Scan</span>
-              <span><i class="bi bi-check2 text-success me-1"></i>.docx · .xlsx · .pptx · .pdf · .zip</span>
-              <span><i class="bi bi-check2 text-success me-1"></i>Arsip Terisolasi Per Akun</span>
+            <div class="lp-proof">
+              <div class="lp-proof-item"><i class="bi bi-file-earmark-check"></i><span><strong>6 berkas</strong> per paket</span></div>
+              <div class="lp-proof-item"><i class="bi bi-cpu"></i><span><strong>OCR lokal</strong> PDF scan</span></div>
+              <div class="lp-proof-item"><i class="bi bi-shield-lock"></i><span><strong>Arsip terpisah</strong> tiap akun</span></div>
             </div>
           </div>
 
           <div class="col-lg-6">
-            <div class="lp-preview-card">
-              <div class="lp-preview-head d-flex justify-content-between align-items-center">
-                <div class="d-flex align-items-center gap-2">
-                  <i class="bi bi-box-seam text-primary"></i>
-                  <span class="fw-semibold small">Paket Perangkat Ajar 1-Klik</span>
-                </div>
-                <span class="badge text-bg-primary">5 Berkas Siap Pakai</span>
+            <div class="lp-stage" aria-hidden="true">
+              <div class="lp-stage-ring"></div>
+              <div class="lp-sheet lp-sheet-back lp-sheet-2">
+                <div class="lp-sheet-tab">ATP · Prota · Promes</div>
+                <div class="lp-lines"><span style="width:70%"></span><span style="width:92%"></span><span style="width:84%"></span></div>
+                <div class="lp-table-mock"><span></span><span></span><span></span><span></span><span></span><span></span></div>
               </div>
-              <div class="p-4">
-                <div class="list-group list-group-flush border rounded-3 overflow-hidden">
-                  <div class="list-group-item d-flex justify-content-between align-items-center py-3">
-                    <div class="d-flex align-items-center gap-3">
-                      <span class="icon-box icon-box-primary"><i class="bi bi-file-earmark-word"></i></span>
-                      <div>
-                        <div class="fw-semibold small">Modul Ajar / RPP Lengkap</div>
-                        <div class="text-secondary" style="font-size:0.78rem;">Kop surat, sintaks model, rubrik KKTP, LKPD</div>
-                      </div>
-                    </div>
-                    <span class="badge text-bg-secondary">.docx</span>
+              <div class="lp-sheet lp-sheet-back lp-sheet-1">
+                <div class="lp-sheet-tab">Bank Soal · Kisi-Kisi</div>
+                <div class="lp-lines"><span style="width:62%"></span><span style="width:88%"></span><span style="width:74%"></span></div>
+                <div class="lp-table-mock"><span></span><span></span><span></span><span></span></div>
+              </div>
+              <div class="lp-sheet lp-sheet-front">
+                <div class="lp-letterhead">
+                  <div class="lp-lh-logo"></div>
+                  <div class="lp-lh-text">
+                    <span class="lp-lh-school">SMA NEGERI 1 NUSANTARA</span>
+                    <span class="lp-lh-sub">Modul Ajar · Kurikulum Merdeka</span>
                   </div>
-                  <div class="list-group-item d-flex justify-content-between align-items-center py-3">
-                    <div class="d-flex align-items-center gap-3">
-                      <span class="icon-box icon-box-success"><i class="bi bi-ui-checks-grid"></i></span>
-                      <div>
-                        <div class="fw-semibold small">Bank Soal, Kisi-Kisi &amp; Pembahasan</div>
-                        <div class="text-secondary" style="font-size:0.78rem;">Naskah siswa, tabel C1–C6, kunci &amp; penskoran</div>
-                      </div>
-                    </div>
-                    <span class="badge text-bg-success">.docx · .xlsx</span>
-                  </div>
-                  <div class="list-group-item d-flex justify-content-between align-items-center py-3">
-                    <div class="d-flex align-items-center gap-3">
-                      <span class="icon-box icon-box-warning"><i class="bi bi-easel2"></i></span>
-                      <div>
-                        <div class="fw-semibold small">Slide Presentasi 16:9 + Catatan Guru</div>
-                        <div class="text-secondary" style="font-size:0.78rem;">Poin ringkas, kotak sorotan, speaker notes</div>
-                      </div>
-                    </div>
-                    <span class="badge text-bg-warning">.pptx · .pdf</span>
-                  </div>
+                  <div class="lp-lh-logo lp-lh-logo-alt"></div>
                 </div>
-                <div class="d-flex justify-content-between align-items-center mt-3 small text-secondary">
-                  <span><i class="bi bi-lightning-charge me-1"></i>Cache OCR tersimpan otomatis</span>
-                  <span><i class="bi bi-pencil-square me-1"></i>Editor cepat di browser</span>
+                <div class="lp-doc-title">Modul Ajar<br /><span>Informatika · Fase E</span></div>
+                <div class="lp-lines"><span style="width:96%"></span><span style="width:88%"></span><span style="width:92%"></span><span style="width:64%"></span></div>
+                <div class="lp-doc-grid">
+                  <div><i class="bi bi-check2"></i> Tujuan Pembelajaran</div>
+                  <div><i class="bi bi-check2"></i> Sintaks PBL</div>
+                  <div><i class="bi bi-check2"></i> Rubrik KKTP</div>
+                  <div><i class="bi bi-check2"></i> LKPD &amp; Glosarium</div>
+                </div>
+                <div class="lp-doc-foot">
+                  <span class="lp-chip lp-chip-docx">.docx</span>
+                  <span class="lp-chip lp-chip-pdf">.pdf</span>
+                  <span class="lp-chip lp-chip-xlsx">.xlsx</span>
+                  <span class="lp-chip lp-chip-pptx">.pptx</span>
                 </div>
               </div>
+              <div class="lp-float lp-float-1"><i class="bi bi-lightning-charge-fill"></i><span>Paket 1-klik</span></div>
+              <div class="lp-float lp-float-2"><i class="bi bi-calendar3"></i><span>ATP → Rapor</span></div>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="py-5 border-bottom" id="fitur">
-      <div class="container py-3">
-        <div class="mb-4" style="max-width:560px;">
-          <h2 class="font-serif fw-semibold mb-2">Dirancang untuk alur kerja guru yang nyata.</h2>
-          <p class="text-secondary small">Fokus pada ketepatan materi berdasarkan buku rujukan dan dokumen yang langsung rapi saat dibuka di Microsoft Office.</p>
+    <div class="lp-marquee" aria-hidden="true">
+      <div class="lp-marquee-track">
+        <span>Modul Ajar</span><i>✦</i><span>Bank Soal</span><i>✦</i><span>Kisi-Kisi</span><i>✦</i><span>Presentasi</span><i>✦</i><span>ATP</span><i>✦</i><span>Prota</span><i>✦</i><span>Promes</span><i>✦</i><span>Absensi</span><i>✦</i><span>Rapor</span><i>✦</i>
+        <span>Modul Ajar</span><i>✦</i><span>Bank Soal</span><i>✦</i><span>Kisi-Kisi</span><i>✦</i><span>Presentasi</span><i>✦</i><span>ATP</span><i>✦</i><span>Prota</span><i>✦</i><span>Promes</span><i>✦</i><span>Absensi</span><i>✦</i><span>Rapor</span><i>✦</i>
+      </div>
+    </div>
+
+    <section class="lp-section" id="fitur">
+      <div class="container">
+        <div class="lp-section-head">
+          <div>
+            <div class="lp-kicker">01 — Kemampuan</div>
+            <h2 class="lp-h2">Semua yang biasanya<br />dikerjakan akhir pekan.</h2>
+          </div>
+          <p class="lp-section-desc">
+            Bukan sekadar generator teks. Guru AI menyimpan bahan ajar, identitas sekolah, dan arsip Anda,
+            lalu menghasilkan berkas yang benar-benar bisa dibuka dan diedit di Word, Excel, dan PowerPoint.
+          </p>
         </div>
-        <div class="row g-4">
-          <div class="col-md-4">
-            <div class="card h-100 p-4">
-              <div class="icon-box icon-box-primary mb-3"><i class="bi bi-folder2-open"></i></div>
-              <h3 class="h6 fw-bold mb-2">Unggah Sekali, Pakai Berkali-kali</h3>
-              <p class="small text-secondary mb-0">PDF hasil pindai dibaca lewat OCR lokal lalu disimpan di pustaka akun. Pembuatan RPP, soal, dan slide berikutnya berjalan tanpa menunggu OCR ulang.</p>
+
+        <div class="lp-bento">
+          <article class="lp-bento-card lp-bento-wide">
+            <div class="lp-bento-copy">
+              <span class="lp-bento-tag"><i class="bi bi-calendar3"></i> Satu Semester</span>
+              <h3>Kalender sampai rapor, tersambung.</h3>
+              <p>Atur kalender pendidikan dan hari libur, lalu susun ATP, Prota, Promes, hingga absensi, nilai, dan rapor satu kelas. Semua mengikuti minggu efektif yang sama.</p>
+              <button type="button" class="lp-text-link" onclick="openAuthModal('register')">Coba alurnya <i class="bi bi-arrow-right"></i></button>
             </div>
-          </div>
-          <div class="col-md-4">
-            <div class="card h-100 p-4">
-              <div class="icon-box icon-box-success mb-3"><i class="bi bi-building-check"></i></div>
-              <h3 class="h6 fw-bold mb-2">Kop Surat &amp; Identitas Terkunci</h3>
-              <p class="small text-secondary mb-0">Simpan nama sekolah, instansi, logo kiri/kanan, penyusun, dan kepala sekolah sekali saja. Data tersebut tertanam konsisten di setiap berkas.</p>
+            <div class="lp-flow-mock">
+              <span class="lp-flow-node"><b>1</b>Kalender</span>
+              <span class="lp-flow-node"><b>2</b>ATP · Prota · Promes</span>
+              <span class="lp-flow-node"><b>3</b>Modul Ajar</span>
+              <span class="lp-flow-node"><b>4</b>Absensi &amp; Nilai</span>
+              <span class="lp-flow-node"><b>5</b>Rapor</span>
             </div>
+          </article>
+
+          <article class="lp-bento-card">
+            <span class="lp-bento-icon lp-tone-pine"><i class="bi bi-folder2-open"></i></span>
+            <h3>Unggah sekali, pakai berkali-kali</h3>
+            <p>PDF hasil pindai dibaca OCR lokal dan disimpan di pustaka. RPP, soal, dan slide berikutnya langsung memakai teks yang sama.</p>
+          </article>
+
+          <article class="lp-bento-card">
+            <span class="lp-bento-icon lp-tone-gold"><i class="bi bi-building-check"></i></span>
+            <h3>Kop surat terkunci rapi</h3>
+            <p>Logo kiri-kanan, nama sekolah, penyusun, dan kepala sekolah ditanam konsisten di setiap dokumen serta tanda tangan.</p>
+          </article>
+
+          <article class="lp-bento-card">
+            <span class="lp-bento-icon lp-tone-rust"><i class="bi bi-pencil-square"></i></span>
+            <h3>Sunting cepat, render ulang</h3>
+            <p>Perbaiki tujuan pembelajaran, redaksi soal, atau isi slide di browser. Berkas Word, Excel, dan PDF dibuat ulang tanpa memanggil AI lagi.</p>
+          </article>
+
+          <article class="lp-bento-card lp-bento-accent">
+            <div class="lp-bento-accent-head">
+              <span class="lp-bento-icon lp-tone-cream"><i class="bi bi-box-seam"></i></span>
+              <span class="lp-chip lp-chip-cream">.zip</span>
+            </div>
+            <h3>Paket Ajar 1-Klik</h3>
+            <p>RPP, Bank Soal, kisi-kisi, dan dek presentasi dalam satu arsip. Cocok saat administrasi dikejar tenggat.</p>
+            <div class="lp-doc-stack-inline">
+              <span>.docx</span><span>.xlsx</span><span>.pptx</span><span>.pdf</span>
+            </div>
+          </article>
+        </div>
+
+        <div class="lp-feature-strip">
+          <div><i class="bi bi-cpu"></i><span>OCR lokal untuk PDF scan</span></div>
+          <div><i class="bi bi-link-45deg"></i><span>Impor modul dari URL</span></div>
+          <div><i class="bi bi-upload"></i><span>Impor siswa XLSX/CSV</span></div>
+          <div><i class="bi bi-share"></i><span>Bagikan tautan dokumen</span></div>
+          <div><i class="bi bi-clock-history"></i><span>Riwayat versi &amp; audit</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="lp-semester-band" id="semester">
+      <div class="container">
+        <div class="row align-items-center g-5">
+          <div class="col-lg-5">
+            <div class="lp-kicker lp-kicker-light">02 — Alur semester</div>
+            <h2 class="lp-h2 lp-h2-light">Tiga kali repot,<br />atau sekali saja?</h2>
+            <p class="lp-band-desc">
+              Awal semester sibuk dengan perencanaan. Tengah semester sibuk dengan modul dan soal.
+              Akhir semester sibuk dengan nilai dan rapor. Guru AI menyatukan ketiganya dalam satu ruang kerja.
+            </p>
+            <button type="button" class="btn lp-btn-cream btn-lg mt-2" onclick="openAuthModal('register')">
+              Mulai dari kalender <i class="bi bi-arrow-right ms-2"></i>
+            </button>
           </div>
-          <div class="col-md-4">
-            <div class="card h-100 p-4">
-              <div class="icon-box icon-box-warning mb-3"><i class="bi bi-sliders"></i></div>
-              <h3 class="h6 fw-bold mb-2">Sunting Cepat &amp; Render Ulang</h3>
-              <p class="small text-secondary mb-0">Ubah tujuan pembelajaran, redaksi soal, kunci jawaban, atau isi slide langsung dari halaman Riwayat lalu render ulang tanpa memanggil AI lagi.</p>
+          <div class="col-lg-7">
+            <div class="lp-timeline">
+              <div class="lp-time-row"><span class="lp-time-mark">Awal</span><div><b>Kalender, CP, ATP, Prota, Promes</b><small>Minggu efektif dihitung otomatis dari hari libur.</small></div></div>
+              <div class="lp-time-row"><span class="lp-time-mark">Tengah</span><div><b>Modul Ajar, Bank Soal, Presentasi</b><small>Satu modul referensi menjadi perangkat siap cetak.</small></div></div>
+              <div class="lp-time-row"><span class="lp-time-mark">Akhir</span><div><b>Absensi, Analisis Nilai, Rapor</b><small>ZIP rapor DOCX + PDF per siswa, plus rekap XLSX.</small></div></div>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="py-5 border-bottom" id="alur">
-      <div class="container py-3">
-        <h2 class="font-serif fw-semibold mb-4">Empat langkah ringkas.</h2>
-        <div class="row g-3">
-          <div class="col-sm-6 col-lg-3">
-            <div class="card h-100 p-3">
-              <span class="lp-step-num mb-3">1</span>
-              <h4 class="h6 fw-bold mb-1">Lengkapi Kop Surat</h4>
-              <p class="small text-secondary mb-0">Atur identitas sekolah, penyusun, kepala sekolah, dan logo di akun Anda.</p>
-            </div>
+    <section class="lp-section" id="alur">
+      <div class="container">
+        <div class="lp-section-head">
+          <div>
+            <div class="lp-kicker">03 — Alur kerja</div>
+            <h2 class="lp-h2">Empat langkah,<br />selesai satu paket.</h2>
           </div>
-          <div class="col-sm-6 col-lg-3">
-            <div class="card h-100 p-3">
-              <span class="lp-step-num mb-3">2</span>
-              <h4 class="h6 fw-bold mb-1">Unggah Modul</h4>
-              <p class="small text-secondary mb-0">Unggah PDF (digital/scan), DOCX, atau TXT dengan pilihan rentang halaman.</p>
-            </div>
+          <p class="lp-section-desc">
+            Tidak perlu memasang aplikasi atau menyiapkan templat. Cukup isi identitas sekolah sekali, lalu mulai dari modul yang Anda punya.
+          </p>
+        </div>
+        <div class="lp-steps">
+          <div class="lp-step">
+            <span class="lp-step-index">01</span>
+            <h3>Lengkapi kop surat</h3>
+            <p>Nama sekolah, penyusun, kepala sekolah, dan logo. Semua tersimpan di akun Anda.</p>
           </div>
-          <div class="col-sm-6 col-lg-3">
-            <div class="card h-100 p-3">
-              <span class="lp-step-num mb-3">3</span>
-              <h4 class="h6 fw-bold mb-1">Susun Dokumen</h4>
-              <p class="small text-secondary mb-0">Pilih RPP, Bank Soal, PPT, atau Paket 1-Klik untuk membuat semuanya sekaligus.</p>
-            </div>
+          <div class="lp-step">
+            <span class="lp-step-index">02</span>
+            <h3>Unggah modul</h3>
+            <p>PDF digital, PDF scan, DOCX, TXT, atau tautan. Pilih rentang halaman bila perlu.</p>
           </div>
-          <div class="col-sm-6 col-lg-3">
-            <div class="card h-100 p-3">
-              <span class="lp-step-num mb-3">4</span>
-              <h4 class="h6 fw-bold mb-1">Sunting &amp; Unduh</h4>
-              <p class="small text-secondary mb-0">Periksa di editor cepat lalu unduh dalam format Word, Excel, PowerPoint, PDF, atau ZIP.</p>
-            </div>
+          <div class="lp-step">
+            <span class="lp-step-index">03</span>
+            <h3>Susun dokumen</h3>
+            <p>Pilih RPP, Bank Soal, PPT, Paket 1-Klik, atau alur satu semester penuh.</p>
+          </div>
+          <div class="lp-step">
+            <span class="lp-step-index">04</span>
+            <h3>Sunting &amp; unduh</h3>
+            <p>Periksa di editor cepat, lalu unduh Word, Excel, PowerPoint, PDF, atau ZIP.</p>
           </div>
         </div>
       </div>
     </section>
 
-    <footer class="py-4">
-      <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-2 small text-secondary">
-        <span>Guru AI Workspace — Sistem Penyusunan Perangkat Ajar Kurikulum Merdeka</span>
-        <span>Multi-User · PWA Siap Pasang</span>
+    <section class="lp-cta">
+      <div class="container">
+        <div class="lp-cta-inner">
+          <div>
+            <div class="lp-kicker">Siap dipakai hari ini</div>
+            <h2 class="lp-h2 lp-h2-light mb-2">Mulai dari satu modul.<br />Selesaikan satu semester.</h2>
+          </div>
+          <div class="d-flex flex-wrap gap-2">
+            <button type="button" class="btn lp-btn-cream btn-lg" onclick="openAuthModal('register')">Buat akun gratis</button>
+            <button type="button" class="btn lp-btn-outline-cream btn-lg" onclick="openAuthModal('login')">Masuk</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="lp-footer">
+      <div class="container d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
+        <div class="d-flex align-items-center gap-2">
+          <span class="lp-brand-mark lp-brand-mark-sm"><img src="/static/icon.svg" alt="" width="16" height="16" /></span>
+          <span class="small">Guru AI Workspace — Ruang kerja perangkat ajar Kurikulum Merdeka</span>
+        </div>
+        <span class="small lp-footer-meta">Multi-pengguna · PWA siap pasang · Data per akun</span>
       </div>
     </footer>
   </div>
