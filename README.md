@@ -19,6 +19,15 @@ Aplikasi web berbasis **FastAPI** dan **PWA** untuk menyusun perangkat ajar Kuri
 - **Deployment:** Docker & Docker Compose
 
 ## Menjalankan Secara Lokal
+
+### Mode uji lokal (tanpa API key)
+Mode ini menyiapkan semua fitur untuk dicoba di komputer sendiri. Hasil generate AI berupa contoh yang disusun dari teks modul, jadi tidak perlu API key dan tidak ada panggilan ke luar.
+1. Install dependensi: `pip install -r requirements.txt`
+2. Jalankan: `python lokal.py` (opsional `--port 8010`)
+3. Buka http://127.0.0.1:8000. Pendaftaran terbuka, data tersimpan di folder `.lokal/`.
+4. Opsional, cek otomatis semua alur (daftar, unggah modul, generate RPP/Soal/PPT/Paket, unduh, semester) di terminal lain: `python cek_lokal.py`. Bisa juga memakai modul sendiri: `python cek_lokal.py modul.docx`.
+
+### Mode AI sungguhan
 1. Clone repositori: git clone https://github.com/Firdho-03/guru-ai-workspace.git
 2. Masuk folder & aktifkan venv, lalu jalankan: pip install -r requirements.txt
 3. Salin .env.example menjadi .env dan isi minimal satu API key.

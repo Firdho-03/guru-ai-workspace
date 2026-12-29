@@ -76,6 +76,7 @@ Stack utama: **Python** (FastAPI, SQLite, Pydantic, PyMuPDF, RapidOCR, docxtpl, 
 | Fitur | Keterangan | Lokasi kode |
 |---|---|---|
 | Urutan fallback | Groq → OpenRouter → DeepSeek → Gemini, berdasarkan API key yang terisi di `.env`. | `ai_generator.py:_get_active_routes` |
+| Mode uji lokal | `DEMO_MODE=true` (lewat `python lokal.py`): hasil RPP, Bank Soal, dan PPT disusun dari teks modul tanpa API key dan tanpa panggilan ke luar. Cocok untuk mencoba semua fitur di komputer sendiri. | `demo_ai.py`, `lokal.py`, `.env.lokal` |
 | Beberapa model per provider | Daftar model dipisah koma lewat `GROQ_MODELS`, `OPENROUTER_MODELS`, `GEMINI_MODELS`. | `ai_generator.py` |
 | JSON mode & Gemini schema | `response_format: json_object` atau `response_schema` native Gemini. | `ai_generator.py` |
 | Validasi + retry otomatis | Model yang gagal validasi/error dilewati, lanjut ke model berikutnya, log error dikumpulkan. | `ai_generator.py`, `soal_generator.py`, `ppt_generator.py` |

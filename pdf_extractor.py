@@ -57,20 +57,26 @@ def extract_pdf_text(
 
     extracted_chunks = []
     ocr_pages_count = 0
+    ocr_error = ""
 
     for page_num in range(start_page - 1, end_page):
         page = doc[page_num]
         text = page.get_text("text").strip()
 
-        if len(text) < min_chars_per_page:
-            ocr_engine = _get_ocr_engine()
-            pix = page.get_pixmap(matrix=pymupdf.Matrix(2, 2))
-            img_bytes = pix.tobytes("png")
-            result, _ = ocr_engine(img_bytes)
+        if len(text) < min_chars_per_page and not ocr_error:
+            try:
+                ocr_engine = _get_ocr_engine()
+                pix = page.get_pixmap(matrix=pymupdf.Matrix(2, 2))
+                img_bytes = pix.tobytes("png")
+                result, _ = ocr_engine(img_bytes)
 
-            if result:
-                text = "\n".join(line[1] for line in result if len(line) >= 2).strip()
-                ocr_pages_count += 1
+                if result:
+                    text = "\n".join(line[1] for line in result if len(line) >= 2).strip()
+                    ocr_pages_count += 1
+            except Exception as exc:
+                # Mesin OCR gagal dimuat (mis. pustaka sistem kurang): tetap lanjutkan halaman teks.
+                ocr_error = f"{type(exc).__name__}: {exc}"
+                print(f"[OCR] Dilewati karena gagal dimuat: {ocr_error}")
 
         if text:
             extracted_chunks.append(f"--- HALAMAN {page_num + 1} ---\n{text}")
@@ -79,6 +85,11 @@ def extract_pdf_text(
     full_text = "\n\n".join(extracted_chunks)
 
     if len(full_text.strip()) < 30:
+        if ocr_error:
+            raise ValueError(
+                "Halaman PDF ini butuh OCR, tetapi mesin OCR tidak dapat dimuat di server. "
+                f"Detail: {ocr_error}"
+            )
         raise ValueError(
             "Tidak ada teks yang berhasil dibaca bahkan setelah OCR. "
             "Pastikan gambar pada PDF tidak buram atau kosong."
