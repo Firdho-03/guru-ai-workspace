@@ -2,6 +2,8 @@ import json
 import os
 import re
 import time
+
+import config
 from typing import Any, Optional, Tuple
 from dotenv import load_dotenv
 from openai import OpenAI
@@ -399,6 +401,18 @@ def _get_active_routes() -> list:
     """Menyusun urutan provider aktif berdasarkan API key yang diisi di file .env."""
     routes = []
 
+    if config.demo_mode():
+        # Mode uji lokal: tidak memanggil provider luar, hasil dibuat oleh demo_ai.
+        routes.append({
+            "provider": "Demo Lokal",
+            "type": "demo",
+            "base_url": "",
+            "api_key": "demo",
+            "model": "demo-ai",
+            "use_json_mode": False,
+        })
+        return routes
+
     groq_key = os.getenv("GROQ_API_KEY", "").strip()
     if groq_key:
         groq_models = os.getenv(
@@ -641,6 +655,13 @@ def regenerate_rpp_section(
         label = f"{route['provider']} ({route['model']})"
         print(f"[Regenerate {bagian}] Mencoba {label}...")
         try:
+            if route["type"] == "demo":
+                import demo_ai
+
+                value = demo_ai.build_demo_rpp_section(module_text, rpp_data, bagian)
+                updated = _set_rpp_section_value(rpp_data, bagian, value)
+                print(f"[Regenerate {bagian}] BERHASIL menggunakan {label}")
+                return updated, label
             if route["type"] == "openai":
                 raw = _call_openai_json(
                     provider_name=route["provider"],
@@ -689,7 +710,8 @@ def generate_rpp_from_module(
     if not routes:
         raise EnvironmentError(
             "Belum ada API key yang terisi di file .env. "
-            "Isi minimal salah satu: GROQ_API_KEY, OPENROUTER_API_KEY, DEEPSEEK_API_KEY, atau GEMINI_API_KEY."
+            "Isi minimal salah satu: GROQ_API_KEY, OPENROUTER_API_KEY, DEEPSEEK_API_KEY, atau GEMINI_API_KEY, "
+            "atau aktifkan DEMO_MODE=true untuk uji lokal tanpa API key."
         )
 
     system_instruction, user_prompt = _build_prompts(module_text, user_config)
@@ -699,7 +721,11 @@ def generate_rpp_from_module(
         label = f"{route['provider']} ({route['model']})"
         print(f"Mencoba {label}...")
         try:
-            if route["type"] == "openai":
+            if route["type"] == "demo":
+                import demo_ai
+
+                result = demo_ai.build_demo_rpp(module_text, user_config)
+            elif route["type"] == "openai":
                 result = _call_openai_compatible(
                     provider_name=route["provider"],
                     base_url=route["base_url"],

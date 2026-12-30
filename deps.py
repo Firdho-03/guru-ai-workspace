@@ -289,6 +289,14 @@ def _mask_key(key: str) -> str:
 
 
 def _get_provider_summary() -> list:
+    if config.demo_mode():
+        return [{
+            "provider": "Demo Lokal",
+            "role": "Mode uji lokal · tanpa API key",
+            "configured": True,
+            "key_preview": "demo",
+            "models": ["demo-ai"],
+        }]
     specs = [
         (
             "Groq",
@@ -329,6 +337,8 @@ def _get_provider_summary() -> list:
 
 
 def _ping_one_provider(name: str, key: str) -> dict:
+    if name == "Demo Lokal":
+        return {"provider": name, "status": "ok", "latency_ms": 0, "message": "Mode demo lokal aktif"}
     if not key:
         return {"provider": name, "status": "unconfigured", "latency_ms": 0, "message": "Belum dikonfigurasi"}
 

@@ -332,7 +332,7 @@ def generate_soal_from_module(
 ) -> Tuple[PaketBankSoal, str]:
     routes = _get_active_routes()
     if not routes:
-        raise EnvironmentError("Belum ada API key yang aktif di file .env.")
+        raise EnvironmentError("Belum ada API key yang aktif di file .env. Atau aktifkan DEMO_MODE=true untuk uji lokal.")
 
     system_instruction, user_prompt = _build_soal_prompts(module_text, user_config)
     error_logs = []
@@ -341,7 +341,11 @@ def generate_soal_from_module(
         label = f"{route['provider']} ({route['model']})"
         print(f"[Bank Soal] Mencoba {label}...")
         try:
-            if route["type"] == "openai":
+            if route["type"] == "demo":
+                import demo_ai
+
+                result = demo_ai.build_demo_soal(module_text, user_config)
+            elif route["type"] == "openai":
                 result = _call_openai_soal(
                     provider_name=route["provider"],
                     base_url=route["base_url"],
