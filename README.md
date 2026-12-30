@@ -25,7 +25,7 @@ Mode ini menyiapkan semua fitur untuk dicoba di komputer sendiri. Hasil generate
 1. Install dependensi: `pip install -r requirements.txt`
 2. Jalankan: `python lokal.py` (opsional `--port 8010`)
 3. Buka http://127.0.0.1:8000. Pendaftaran terbuka, data tersimpan di folder `.lokal/`.
-4. Opsional, cek otomatis semua alur (daftar, unggah modul, generate RPP/Soal/PPT/Paket, unduh, semester) di terminal lain: `python cek_lokal.py`. Bisa juga memakai modul sendiri: `python cek_lokal.py modul.docx`.
+4. Opsional, cek otomatis semua alur (daftar, unggah modul, generate RPP/Soal/PPT/Paket, unduh, semester) di terminal lain: `pip install httpx` lalu `python cek_lokal.py`. Bisa juga memakai modul sendiri: `python cek_lokal.py modul.docx`, atau server di port lain: `python cek_lokal.py --base http://127.0.0.1:8010`.
 
 ### Mode AI sungguhan
 1. Clone repositori: git clone https://github.com/Firdho-03/guru-ai-workspace.git

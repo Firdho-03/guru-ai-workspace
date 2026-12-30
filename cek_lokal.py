@@ -4,20 +4,29 @@ Jalankan setelah `python lokal.py` aktif di terminal lain:
     python cek_lokal.py
 Tes memakai akun baru (email acak) sehingga data uji lain tidak terganggu.
 """
+import argparse
 import sys
 import time
 from random import randint
 
-import httpx
+try:
+    import httpx
+except ImportError:
+    print("Modul httpx belum ada. Jalankan dulu: pip install httpx")
+    raise SystemExit(1)
 
 BASE = "http://127.0.0.1:8000"
 MODUL = "sample_modul.pdf"
 
 
 def main() -> int:
-    global MODUL
-    if len(sys.argv) > 1:
-        MODUL = sys.argv[1]
+    global MODUL, BASE
+    parser = argparse.ArgumentParser(description="Cek cepat mode uji lokal Guru AI Workspace.")
+    parser.add_argument("module", nargs="?", default=MODUL, help="Path file modul (default sample_modul.pdf).")
+    parser.add_argument("--base", default=BASE, help="Alamat server lokal (default http://127.0.0.1:8000).")
+    args = parser.parse_args()
+    MODUL = args.module
+    BASE = args.base.rstrip("/")
     c = httpx.Client(base_url=BASE, timeout=120)
 
     def ok(r, name):
