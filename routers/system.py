@@ -44,6 +44,8 @@ def get_audit_logs(limit: int = 50, user: dict = Depends(get_current_user)):
 
 @router.post("/api/system/providers/ping", dependencies=[Depends(_rate_limit("ping", 10))])
 def ping_providers_endpoint(user: dict = Depends(get_current_user)):
+    if config.demo_mode():
+        return {"results": [_ping_one_provider("Demo Lokal", "demo")]}
     targets = [
         ("Groq", os.getenv("GROQ_API_KEY", "").strip()),
         ("OpenRouter", os.getenv("OPENROUTER_API_KEY", "").strip()),

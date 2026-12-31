@@ -30,6 +30,11 @@ def env_bool(name: str, default: bool = False) -> bool:
     return raw.strip().lower() in ("1", "true", "yes", "on")
 
 
+def demo_mode() -> bool:
+    """Mode uji lokal: hasil AI dibuat contoh deterministik tanpa memanggil provider."""
+    return env_bool("DEMO_MODE", False)
+
+
 def env_int(name: str, default: int) -> int:
     raw = os.getenv(name, str(default)).strip()
     try:
