@@ -28,10 +28,10 @@ function applyTheme(theme) {
   });
 }
 
-applyTheme(localStorage.getItem("guru_ai_theme") || "dark");
+applyTheme(localStorage.getItem("guru_ai_theme") || "light");
 
 function toggleTheme() {
-  const current = document.documentElement.getAttribute("data-bs-theme") || "dark";
+  const current = document.documentElement.getAttribute("data-bs-theme") || "light";
   applyTheme(current === "dark" ? "light" : "dark");
 }
 
