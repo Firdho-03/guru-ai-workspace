@@ -857,7 +857,7 @@ document.getElementById("planningForm").addEventListener("submit", async (e) => 
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.detail || "Gagal menyusun perencanaan.");
-    document.getElementById("planningResultCard").classList.remove("d-none");
+    revealResult("planningResultCard");
     document.getElementById("planningResultMeta").textContent =
       `${data.mata_pelajaran} · Semester ${data.semester} · ${data.topik.length} topik · Selesai dalam ${data.elapsed} detik`;
     document.getElementById("planAtpDocx").href = data.documents.atp.download_url;
@@ -904,7 +904,7 @@ document.getElementById("semesterPaketForm").addEventListener("submit", async (e
     const jobRes = await res.json();
     if (!res.ok) throw new Error(jobRes.detail || "Gagal menyusun Paket Satu Semester.");
     const data = await waitForJob(jobRes.job_id, (msg) => { status.textContent = msg; });
-    document.getElementById("semesterPaketResultCard").classList.remove("d-none");
+    revealResult("semesterPaketResultCard");
     document.getElementById("semesterPaketMeta").textContent =
       `${data.mata_pelajaran} · Semester ${data.semester} · Selesai dalam ${data.elapsed} detik · ${data.zip_filename}`;
     document.getElementById("semesterPaketZip").href = data.download_zip_url;
@@ -1232,7 +1232,7 @@ document.getElementById("raporForm").addEventListener("submit", async (e) => {
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.detail || "Gagal menyusun rapor.");
-    document.getElementById("raporResultCard").classList.remove("d-none");
+    revealResult("raporResultCard");
     document.getElementById("raporResultMeta").textContent =
       `${data.jumlah_siswa} siswa · Wali kelas: ${data.wali_kelas || "-"} · Selesai dalam ${data.elapsed} detik · ${data.zip_filename}`;
     document.getElementById("raporZip").href = data.download_zip_url;
@@ -1286,7 +1286,7 @@ document.getElementById("generatePaketForm").addEventListener("submit", async (e
     if (!res.ok) throw new Error(jobRes.detail || "Gagal menyusun Paket Ajar.");
     const data = await waitForJob(jobRes.job_id, (msg) => { status.textContent = msg; });
 
-    document.getElementById("paketResultCard").classList.remove("d-none");
+    revealResult("paketResultCard");
     document.getElementById("paketResultMeta").textContent =
       `${data.mata_pelajaran} — ${data.topik_materi} · Selesai dalam ${data.elapsed} detik · Arsip: ${data.zip_filename}`;
     document.getElementById("paketDownloadZip").href = data.download_zip_url;
@@ -1333,7 +1333,7 @@ document.getElementById("generateRppForm").addEventListener("submit", async (e) 
     if (!res.ok) throw new Error(jobRes.detail || "Gagal membuat RPP.");
     const data = await waitForJob(jobRes.job_id, (msg) => { status.textContent = msg; });
 
-    document.getElementById("rppResultCard").classList.remove("d-none");
+    revealResult("rppResultCard");
     document.getElementById("rppResultMeta").textContent =
       `Selesai dalam ${data.elapsed} detik (${data.provider_used}) · ${data.docx_filename}` +
       (data.pdf_filename ? ` & ${data.pdf_filename}` : "");
@@ -1346,7 +1346,6 @@ document.getElementById("generateRppForm").addEventListener("submit", async (e) 
       rppPdfLink.classList.add("d-none");
     }
     document.getElementById("rppOpenEditorBtn").onclick = () => {
-      switchTab("history");
       openDocumentEditor(data.document_id);
     };
     showAlert(`RPP '${data.data.identitas.topik_materi}' berhasil dibuat.`);
@@ -1393,13 +1392,12 @@ document.getElementById("generateSoalForm").addEventListener("submit", async (e)
 
     const pgCount = (data.data.pilihan_ganda || []).length;
     const urCount = (data.data.uraian || []).length;
-    document.getElementById("soalResultCard").classList.remove("d-none");
+    revealResult("soalResultCard");
     document.getElementById("soalResultMeta").textContent =
       `Selesai dalam ${data.elapsed} detik (${data.provider_used}) · ${pgCount} PG & ${urCount} Uraian · ${data.docx_filename}`;
     document.getElementById("soalDownloadDocx").href = data.download_url;
     document.getElementById("soalDownloadXlsx").href = data.download_xlsx_url;
     document.getElementById("soalOpenEditorBtn").onclick = () => {
-      switchTab("history");
       openDocumentEditor(data.document_id);
     };
     showAlert(`Bank Soal '${data.data.identitas.topik_materi}' berhasil dibuat.`);
@@ -1440,13 +1438,12 @@ document.getElementById("generatePptForm").addEventListener("submit", async (e) 
     if (!res.ok) throw new Error(jobRes.detail || "Gagal membuat PPT.");
     const data = await waitForJob(jobRes.job_id, (msg) => { status.textContent = msg; });
 
-    document.getElementById("pptResultCard").classList.remove("d-none");
+    revealResult("pptResultCard");
     document.getElementById("pptResultMeta").textContent =
       `Selesai dalam ${data.elapsed} detik (${data.provider_used}) · ${data.total_slides} slide · ${data.pptx_filename}`;
     document.getElementById("pptDownloadLink").href = data.download_pptx_url;
     document.getElementById("pptDownloadPdfLink").href = data.download_pdf_url;
     document.getElementById("pptOpenEditorBtn").onclick = () => {
-      switchTab("history");
       openDocumentEditor(data.document_id);
     };
     showAlert(`Presentasi '${data.data.judul_presentasi}' berhasil dibuat.`);
@@ -1554,6 +1551,8 @@ async function openDocumentEditor(id) {
   else if (detail.doc_type === "ppt") openPptEditor(detail);
   else if (detail.doc_type === "rpp") openRppEditor(detail);
   if (detail.doc_type !== "paket") loadDocumentVersions(id);
+  const drawerEl = document.getElementById("editorDrawer");
+  if (drawerEl) bootstrap.Offcanvas.getOrCreateInstance(drawerEl).show();
 }
 
 async function loadDocumentVersions(docId) {
@@ -1934,6 +1933,142 @@ async function deleteDocument(id) {
   }
   loadDocuments();
 }
+
+// ================= COMMAND PALETTE (Ctrl/Cmd + K) =================
+const COMMANDS = [
+  { label: "Dashboard", hint: "Ringkasan ruang kerja", icon: "bi-grid", group: "Buka", run: () => switchTab("dashboard") },
+  { label: "Paket Ajar 1-Klik", hint: "RPP, Bank Soal & PPT dalam satu ZIP", icon: "bi-box-seam", group: "Buka", run: () => switchTab("paket") },
+  { label: "Satu Semester", hint: "Kalender, ATP, absensi, nilai, rapor", icon: "bi-calendar3", group: "Buka", run: () => switchTab("semester") },
+  { label: "Modul Ajar / RPP", hint: "Generator RPP siap cetak", icon: "bi-file-earmark-word", group: "Buka", run: () => switchTab("rpp") },
+  { label: "Bank Soal & Kisi-Kisi", hint: "Soal, kunci, kisi-kisi, pembahasan", icon: "bi-ui-checks-grid", group: "Buka", run: () => switchTab("soal") },
+  { label: "Presentasi PPT", hint: "Slide 16:9 beserta speaker notes", icon: "bi-easel2", group: "Buka", run: () => switchTab("ppt") },
+  { label: "Pustaka Modul", hint: "Unggah dan impor modul referensi", icon: "bi-folder2-open", group: "Buka", run: () => switchTab("modules") },
+  { label: "Riwayat & Editor", hint: "Cari dokumen dan sunting isi", icon: "bi-clock-history", group: "Buka", run: () => switchTab("history") },
+  { label: "Kop & Identitas", hint: "Sekolah, penyusun, logo, tanda tangan", icon: "bi-building-gear", group: "Atur", run: () => openProfileSettings(null) },
+  { label: "Ganti tema", hint: "Terang atau gelap", icon: "bi-circle-half", group: "Aksi", run: () => toggleTheme() },
+  { label: "Uji koneksi provider AI", hint: "Cek daftar model tanpa memotong kuota", icon: "bi-activity", group: "Aksi", run: () => { switchTab("dashboard"); pingProviders(); } },
+];
+
+let cmdFiltered = [];
+let cmdActiveIndex = 0;
+
+function setCommandActive(index) {
+  if (index < 0 || index >= cmdFiltered.length) return;
+  cmdActiveIndex = index;
+  const items = document.querySelectorAll("#cmdList .cmd-item");
+  items.forEach((el, i) => el.classList.toggle("active", i === index));
+  const active = items[index];
+  if (active) active.scrollIntoView({ block: "nearest" });
+}
+
+function renderCommandList(query) {
+  const q = String(query || "").trim().toLowerCase();
+  cmdFiltered = COMMANDS.filter((c) =>
+    !q || `${c.label} ${c.hint || ""} ${c.group || ""}`.toLowerCase().includes(q)
+  );
+  cmdActiveIndex = 0;
+  const list = document.getElementById("cmdList");
+  if (!cmdFiltered.length) {
+    list.innerHTML = `<div class="cmd-empty">Tidak ada alat yang cocok dengan "${escapeHtml(q)}".</div>`;
+    return;
+  }
+  list.innerHTML = cmdFiltered.map((c, i) => `
+    <button type="button" class="cmd-item${i === cmdActiveIndex ? " active" : ""}" data-index="${i}" role="option">
+      <span class="cmd-icon"><i class="bi ${c.icon}"></i></span>
+      <span class="cmd-text">
+        <span class="cmd-label">${escapeHtml(c.label)}</span>
+        ${c.hint ? `<span class="cmd-hint">${escapeHtml(c.hint)}</span>` : ""}
+      </span>
+      <span class="cmd-group">${escapeHtml(c.group || "")}</span>
+    </button>
+  `).join("");
+  list.querySelectorAll(".cmd-item").forEach((btn) => {
+    btn.addEventListener("click", () => runCommand(Number(btn.dataset.index)));
+    btn.addEventListener("mousemove", () => setCommandActive(Number(btn.dataset.index)));
+  });
+}
+
+function runCommand(index) {
+  const cmd = cmdFiltered[index];
+  if (!cmd) return;
+  closeCommandPalette();
+  cmd.run();
+}
+
+function openCommandPalette() {
+  if (!document.getElementById("appShell").classList.contains("visible")) return;
+  const overlay = document.getElementById("cmdPalette");
+  overlay.hidden = false;
+  document.body.classList.add("cmd-open");
+  const input = document.getElementById("cmdInput");
+  input.value = "";
+  renderCommandList("");
+  requestAnimationFrame(() => input.focus());
+}
+
+function closeCommandPalette() {
+  const overlay = document.getElementById("cmdPalette");
+  overlay.hidden = true;
+  document.body.classList.remove("cmd-open");
+}
+
+document.getElementById("cmdInput").addEventListener("input", (e) => renderCommandList(e.target.value));
+document.getElementById("cmdInput").addEventListener("keydown", (e) => {
+  const total = Math.max(cmdFiltered.length, 1);
+  if (e.key === "ArrowDown") {
+    e.preventDefault();
+    setCommandActive((cmdActiveIndex + 1) % total);
+  } else if (e.key === "ArrowUp") {
+    e.preventDefault();
+    setCommandActive((cmdActiveIndex - 1 + total) % total);
+  } else if (e.key === "Enter") {
+    e.preventDefault();
+    runCommand(cmdActiveIndex);
+  }
+});
+document.getElementById("cmdPalette").addEventListener("mousedown", (e) => {
+  if (e.target === document.getElementById("cmdPalette")) closeCommandPalette();
+});
+document.addEventListener("keydown", (e) => {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+    e.preventDefault();
+    if (document.getElementById("cmdPalette").hidden) openCommandPalette();
+    else closeCommandPalette();
+  } else if (e.key === "Escape" && !document.getElementById("cmdPalette").hidden) {
+    closeCommandPalette();
+  }
+});
+
+// ================= PANEL HASIL & DRAWER EDITOR =================
+function revealResult(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.classList.remove("d-none", "result-pop");
+  void el.offsetWidth;
+  el.classList.add("result-pop");
+  if (typeof el.scrollIntoView === "function") {
+    el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+}
+
+function closeEditorDrawer() {
+  ["editorRppCard", "editorSoalCard", "editorPptCard", "editorVersionsCard"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.classList.add("d-none");
+  });
+  const drawerEl = document.getElementById("editorDrawer");
+  const inst = drawerEl ? bootstrap.Offcanvas.getInstance(drawerEl) : null;
+  if (inst) inst.hide();
+}
+
+(function moveEditorsIntoDrawer() {
+  const body = document.getElementById("editorDrawerBody");
+  if (!body) return;
+  ["editorRppCard", "editorSoalCard", "editorPptCard", "editorVersionsCard"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el && el.parentElement !== body) body.appendChild(el);
+  });
+})();
 
 // Inisialisasi awal
 handleResetTokenFromUrl();

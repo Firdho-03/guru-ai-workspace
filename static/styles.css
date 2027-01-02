@@ -1129,3 +1129,230 @@ h1.font-serif, h2.font-serif, h3.font-serif { font-weight: 700; }
   .sem-steps { padding: 0.75rem 1rem 0.9rem; }
   .lp-filter { width: 100%; }
 }
+
+/* =====================================================================
+   5. INTERAKSI MATANG: GRID ALAT, COMMAND PALETTE, DRAWER EDITOR
+   ===================================================================== */
+
+/* ---------- Micro-interactions ---------- */
+.btn { transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease, transform 0.08s ease; }
+.btn:active:not(:disabled) { transform: scale(0.97); }
+.btn:focus-visible,
+.tool-card:focus-visible,
+.cmd-item:focus-visible,
+.sem-step:focus-visible {
+  outline: 2px solid rgba(var(--bs-primary-rgb), 0.55);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+.card { transition: box-shadow 0.18s ease, border-color 0.18s ease; }
+.result-pop { animation: resultPop 0.28s cubic-bezier(0.2, 0.7, 0.3, 1); }
+@keyframes resultPop {
+  from { opacity: 0; transform: translateY(6px) scale(0.992); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------- Grid alat berkelompok (pola MagicSchool / Khanmigo) ---------- */
+.tool-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 0.75rem;
+}
+.tool-card {
+  --tool-tint: var(--accent-soft);
+  --tool-ink: var(--accent-text);
+  --tool-line: rgba(var(--bs-primary-rgb), 0.38);
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  width: 100%;
+  text-align: left;
+  padding: 0.85rem 0.9rem;
+  border-radius: 0.75rem;
+  background: var(--surface-card);
+  border: 1px solid var(--bs-border-color);
+  color: var(--bs-body-color);
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;
+}
+.tool-card.group-kelola {
+  --tool-tint: #e8f0fb;
+  --tool-ink: #22558f;
+  --tool-line: rgba(34, 85, 143, 0.38);
+}
+.tool-card.group-atur {
+  --tool-tint: var(--amber-soft);
+  --tool-ink: var(--amber-text);
+  --tool-line: var(--amber-border);
+}
+[data-bs-theme="dark"] .tool-card.group-kelola {
+  --tool-tint: rgba(90, 150, 230, 0.16);
+  --tool-ink: #9cc3f2;
+  --tool-line: rgba(120, 170, 240, 0.36);
+}
+.tool-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--tool-line);
+  box-shadow: var(--card-shadow-hover);
+}
+.tool-card:active { transform: translateY(0) scale(0.985); }
+.tool-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--tool-tint);
+  color: var(--tool-ink);
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+.tool-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 auto; }
+.tool-title { font-weight: 600; font-size: 0.86rem; letter-spacing: -0.01em; }
+.tool-desc { color: var(--bs-secondary-color); font-size: 0.76rem; line-height: 1.35; }
+.tool-arrow {
+  margin-left: auto;
+  color: var(--bs-secondary-color);
+  font-size: 0.8rem;
+  opacity: 0.5;
+  transition: transform 0.14s ease, opacity 0.14s ease, color 0.14s ease;
+}
+.tool-card:hover .tool-arrow { opacity: 1; transform: translate(2px, -2px); color: var(--tool-ink); }
+.tool-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.74rem;
+  color: var(--bs-secondary-color);
+}
+.tool-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.dot-susun { background: #1a7a54; }
+.dot-kelola { background: #3c78c2; }
+.dot-atur { background: #c99a3f; }
+
+/* ---------- Command palette ---------- */
+.kbd-hint {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 600;
+  line-height: 1.5;
+  padding: 0.04rem 0.34rem;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 5px;
+  background: var(--surface-muted);
+  color: var(--bs-secondary-color);
+  white-space: nowrap;
+}
+body.cmd-open { overflow: hidden; }
+.cmd-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1090;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 12vh 1rem 1rem;
+  background: rgba(12, 18, 16, 0.42);
+  backdrop-filter: blur(3px);
+  animation: wsFade 0.12s ease;
+}
+.cmd-overlay[hidden] { display: none; }
+.cmd-panel {
+  width: min(560px, 100%);
+  background: var(--surface-card);
+  border: 1px solid var(--bs-border-color);
+  border-radius: 1rem;
+  box-shadow: 0 24px 64px -20px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+}
+.cmd-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid var(--bs-border-color);
+  color: var(--bs-secondary-color);
+}
+.cmd-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--bs-body-color);
+  font-size: 0.95rem;
+}
+.cmd-list { max-height: 340px; overflow-y: auto; padding: 0.4rem; }
+.cmd-item {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  color: var(--bs-body-color);
+  padding: 0.55rem 0.65rem;
+  border-radius: 0.55rem;
+  cursor: pointer;
+}
+.cmd-item.active,
+.cmd-item:hover { background: var(--surface-hover); }
+.cmd-item.active { box-shadow: inset 0 0 0 1px rgba(var(--bs-primary-rgb), 0.25); }
+.cmd-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-size: 0.85rem;
+  flex-shrink: 0;
+}
+.cmd-text { display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto; }
+.cmd-label { font-size: 0.86rem; font-weight: 600; }
+.cmd-hint { font-size: 0.74rem; color: var(--bs-secondary-color); }
+.cmd-group {
+  font-size: 0.66rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--bs-secondary-color);
+  white-space: nowrap;
+}
+.cmd-empty { padding: 1.2rem; text-align: center; color: var(--bs-secondary-color); font-size: 0.84rem; }
+.cmd-foot {
+  display: flex;
+  gap: 1rem;
+  padding: 0.55rem 1rem;
+  border-top: 1px solid var(--bs-border-color);
+  background: var(--surface-muted);
+  font-size: 0.72rem;
+  color: var(--bs-secondary-color);
+}
+
+/* ---------- Drawer editor cepat (pola panel samping Gamma) ---------- */
+.ws-editor-drawer {
+  --bs-offcanvas-width: min(580px, 100vw);
+  background: var(--surface-card);
+  color: var(--bs-body-color);
+  border-left: 1px solid var(--bs-border-color);
+}
+.ws-editor-drawer .offcanvas-header {
+  border-bottom: 1px solid var(--bs-border-color);
+  padding: 1rem 1.25rem;
+  align-items: flex-start;
+}
+.ws-editor-drawer .offcanvas-body { padding: 1rem 1.25rem 2rem; background: var(--bs-body-bg); }
+.ws-editor-drawer .card { box-shadow: none; }
+.ws-editor-drawer .editor-item-box { background: var(--surface-card); }
+
+@media (max-width: 576px) {
+  .tool-grid { grid-template-columns: 1fr; }
+  .cmd-overlay { padding-top: 8vh; }
+  .tool-legend { display: none; }
+}
+

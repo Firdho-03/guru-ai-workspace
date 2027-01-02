@@ -406,6 +406,11 @@
             <i class="bi bi-download me-1"></i><span class="d-none d-sm-inline">Pasang PWA</span>
           </button>
 
+          <button type="button" class="btn btn-outline-secondary btn-sm d-none d-md-inline-flex align-items-center gap-2" onclick="openCommandPalette()" title="Cari alat (Ctrl+K)" aria-label="Cari alat">
+            <i class="bi bi-search"></i>
+            <kbd class="kbd-hint">Ctrl K</kbd>
+          </button>
+
           <button type="button" class="btn btn-primary btn-sm d-none d-md-inline-flex align-items-center gap-1" onclick="switchTab('paket')">
             <i class="bi bi-plus-lg"></i> Paket 1-Klik
           </button>
@@ -526,52 +531,59 @@
           <div class="row g-4">
             <div class="col-lg-8">
               <div class="card mb-4">
-                <div class="card-header bg-transparent py-3 d-flex justify-content-between align-items-center">
-                  <span class="fw-semibold">Aksi Cepat</span>
-                  <span class="small text-secondary">Pilih alat yang ingin digunakan</span>
+                <div class="card-header bg-transparent py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                  <span class="fw-semibold">Pilih Alat</span>
+                  <span class="d-flex flex-wrap align-items-center gap-3">
+                    <span class="tool-legend"><i class="tool-dot dot-susun"></i>Susun</span>
+                    <span class="tool-legend"><i class="tool-dot dot-kelola"></i>Kelola</span>
+                    <span class="tool-legend"><i class="tool-dot dot-atur"></i>Atur</span>
+                    <button type="button" class="btn btn-outline-secondary btn-sm lp-palette-btn" onclick="openCommandPalette()" title="Cari alat (Ctrl+K)">
+                      <i class="bi bi-search me-1"></i>Cari alat <kbd class="kbd-hint ms-1">Ctrl K</kbd>
+                    </button>
+                  </span>
                 </div>
                 <div class="card-body">
-                  <div class="row g-3">
-                    <div class="col-md-6">
-                      <button type="button" class="action-tile" onclick="switchTab('paket')">
-                        <span class="icon-box icon-box-primary"><i class="bi bi-box-seam"></i></span>
-                        <div class="flex-grow-1">
-                          <div class="fw-semibold small">Paket Ajar 1-Klik (.zip)</div>
-                          <div class="text-secondary" style="font-size:0.78rem;">Buat RPP, Bank Soal &amp; PPT sekaligus</div>
-                        </div>
-                        <i class="bi bi-chevron-right text-secondary small"></i>
-                      </button>
-                    </div>
-                    <div class="col-md-6">
-                      <button type="button" class="action-tile" onclick="switchTab('rpp')">
-                        <span class="icon-box icon-box-info"><i class="bi bi-file-earmark-word"></i></span>
-                        <div class="flex-grow-1">
-                          <div class="fw-semibold small">Susun Modul Ajar / RPP</div>
-                          <div class="text-secondary" style="font-size:0.78rem;">Word siap cetak lengkap kop surat</div>
-                        </div>
-                        <i class="bi bi-chevron-right text-secondary small"></i>
-                      </button>
-                    </div>
-                    <div class="col-md-6">
-                      <button type="button" class="action-tile" onclick="switchTab('soal')">
-                        <span class="icon-box icon-box-success"><i class="bi bi-ui-checks-grid"></i></span>
-                        <div class="flex-grow-1">
-                          <div class="fw-semibold small">Buat Bank Soal &amp; Kisi-Kisi</div>
-                          <div class="text-secondary" style="font-size:0.78rem;">Ekspor Word &amp; Excel terstruktur</div>
-                        </div>
-                        <i class="bi bi-chevron-right text-secondary small"></i>
-                      </button>
-                    </div>
-                    <div class="col-md-6">
-                      <button type="button" class="action-tile" onclick="switchTab('ppt')">
-                        <span class="icon-box icon-box-warning"><i class="bi bi-easel2"></i></span>
-                        <div class="flex-grow-1">
-                          <div class="fw-semibold small">Buat Slide Presentasi</div>
-                          <div class="text-secondary" style="font-size:0.78rem;">PowerPoint 16:9 &amp; PDF siap tayang</div>
-                        </div>
-                        <i class="bi bi-chevron-right text-secondary small"></i>
-                      </button>
-                    </div>
+                  <div class="tool-grid">
+                    <button type="button" class="tool-card group-susun" onclick="switchTab('paket')">
+                      <span class="tool-icon"><i class="bi bi-box-seam"></i></span>
+                      <span class="tool-body"><span class="tool-title">Paket Ajar 1-Klik</span><span class="tool-desc">RPP, Bank Soal &amp; PPT dalam satu ZIP</span></span>
+                      <span class="tool-arrow"><i class="bi bi-arrow-up-right"></i></span>
+                    </button>
+                    <button type="button" class="tool-card group-susun" onclick="switchTab('rpp')">
+                      <span class="tool-icon"><i class="bi bi-file-earmark-word"></i></span>
+                      <span class="tool-body"><span class="tool-title">Modul Ajar / RPP</span><span class="tool-desc">Word siap cetak lengkap kop surat</span></span>
+                      <span class="tool-arrow"><i class="bi bi-arrow-up-right"></i></span>
+                    </button>
+                    <button type="button" class="tool-card group-susun" onclick="switchTab('soal')">
+                      <span class="tool-icon"><i class="bi bi-ui-checks-grid"></i></span>
+                      <span class="tool-body"><span class="tool-title">Bank Soal &amp; Kisi-Kisi</span><span class="tool-desc">Word &amp; Excel terstruktur</span></span>
+                      <span class="tool-arrow"><i class="bi bi-arrow-up-right"></i></span>
+                    </button>
+                    <button type="button" class="tool-card group-susun" onclick="switchTab('ppt')">
+                      <span class="tool-icon"><i class="bi bi-easel2"></i></span>
+                      <span class="tool-body"><span class="tool-title">Presentasi PPT</span><span class="tool-desc">PowerPoint 16:9 &amp; PDF siap tayang</span></span>
+                      <span class="tool-arrow"><i class="bi bi-arrow-up-right"></i></span>
+                    </button>
+                    <button type="button" class="tool-card group-kelola" onclick="switchTab('semester')">
+                      <span class="tool-icon"><i class="bi bi-calendar3"></i></span>
+                      <span class="tool-body"><span class="tool-title">Satu Semester</span><span class="tool-desc">Kalender, ATP, absensi, nilai, rapor</span></span>
+                      <span class="tool-arrow"><i class="bi bi-arrow-up-right"></i></span>
+                    </button>
+                    <button type="button" class="tool-card group-kelola" onclick="switchTab('modules')">
+                      <span class="tool-icon"><i class="bi bi-folder2-open"></i></span>
+                      <span class="tool-body"><span class="tool-title">Pustaka Modul</span><span class="tool-desc">Unggah sekali, pakai berkali-kali</span></span>
+                      <span class="tool-arrow"><i class="bi bi-arrow-up-right"></i></span>
+                    </button>
+                    <button type="button" class="tool-card group-kelola" onclick="switchTab('history')">
+                      <span class="tool-icon"><i class="bi bi-clock-history"></i></span>
+                      <span class="tool-body"><span class="tool-title">Riwayat &amp; Editor</span><span class="tool-desc">Cari arsip, sunting, render ulang</span></span>
+                      <span class="tool-arrow"><i class="bi bi-arrow-up-right"></i></span>
+                    </button>
+                    <button type="button" class="tool-card group-atur" onclick="openProfileSettings('dashboard')">
+                      <span class="tool-icon"><i class="bi bi-building-gear"></i></span>
+                      <span class="tool-body"><span class="tool-title">Kop &amp; Identitas</span><span class="tool-desc">Sekolah, penyusun, logo, tanda tangan</span></span>
+                      <span class="tool-arrow"><i class="bi bi-arrow-up-right"></i></span>
+                    </button>
                   </div>
                 </div>
               </div>
@@ -1444,7 +1456,7 @@
           <div id="editorRppCard" class="card d-none mb-4">
             <div class="card-header bg-transparent py-3 d-flex justify-content-between align-items-center">
               <span class="fw-semibold">Editor RPP — <span id="editorRppBadge" class="text-secondary fw-normal mono-text"></span></span>
-              <button class="btn-close" onclick="document.getElementById('editorRppCard').classList.add('d-none')"></button>
+              <button class="btn-close" onclick="closeEditorDrawer()"></button>
             </div>
             <div class="card-body">
               <div class="row g-3 mb-3">
@@ -1480,7 +1492,7 @@
                 <button class="btn btn-primary btn-sm" id="saveRppEditBtn" onclick="saveEditedRpp()">Simpan &amp; Render Ulang (.docx &amp; .pdf)</button>
                 <a id="edRppDownloadLink" class="btn btn-success btn-sm" href="#" download>Unduh Word (.docx)</a>
                 <a id="edRppDownloadPdfLink" class="btn btn-outline-secondary btn-sm" href="#" download>Unduh PDF (.pdf)</a>
-                <button class="btn btn-outline-secondary btn-sm" onclick="document.getElementById('editorRppCard').classList.add('d-none')">Tutup</button>
+                <button class="btn btn-outline-secondary btn-sm" onclick="closeEditorDrawer()">Tutup</button>
               </div>
             </div>
           </div>
@@ -1489,7 +1501,7 @@
           <div id="editorSoalCard" class="card d-none mb-4">
             <div class="card-header bg-transparent py-3 d-flex justify-content-between align-items-center">
               <span class="fw-semibold">Editor Bank Soal — <span id="editorSoalBadge" class="text-secondary fw-normal mono-text"></span></span>
-              <button class="btn-close" onclick="document.getElementById('editorSoalCard').classList.add('d-none')"></button>
+              <button class="btn-close" onclick="closeEditorDrawer()"></button>
             </div>
             <div class="card-body">
               <div class="row g-3 mb-3">
@@ -1517,7 +1529,7 @@
                 <button class="btn btn-primary btn-sm" id="saveSoalEditBtn" onclick="saveEditedSoal()">Simpan &amp; Render Ulang (.docx &amp; .xlsx)</button>
                 <a id="edSoalDownloadDocx" class="btn btn-success btn-sm" href="#" download>Unduh Word (.docx)</a>
                 <a id="edSoalDownloadXlsx" class="btn btn-outline-secondary btn-sm" href="#" download>Unduh Excel (.xlsx)</a>
-                <button class="btn btn-outline-secondary btn-sm" onclick="document.getElementById('editorSoalCard').classList.add('d-none')">Tutup</button>
+                <button class="btn btn-outline-secondary btn-sm" onclick="closeEditorDrawer()">Tutup</button>
               </div>
             </div>
           </div>
@@ -1526,7 +1538,7 @@
           <div id="editorPptCard" class="card d-none mb-4">
             <div class="card-header bg-transparent py-3 d-flex justify-content-between align-items-center">
               <span class="fw-semibold">Editor Slide Presentasi — <span id="editorPptBadge" class="text-secondary fw-normal mono-text"></span></span>
-              <button class="btn-close" onclick="document.getElementById('editorPptCard').classList.add('d-none')"></button>
+              <button class="btn-close" onclick="closeEditorDrawer()"></button>
             </div>
             <div class="card-body">
               <div class="row g-3 mb-3">
@@ -1546,7 +1558,7 @@
                 <button class="btn btn-primary btn-sm" id="savePptEditBtn" onclick="saveEditedPpt()">Simpan &amp; Render Ulang (.pptx &amp; .pdf)</button>
                 <a id="edPptDownloadLink" class="btn btn-success btn-sm" href="#" download>Unduh PowerPoint (.pptx)</a>
                 <a id="edPptDownloadPdfLink" class="btn btn-outline-secondary btn-sm" href="#" download>Unduh Slide PDF (.pdf)</a>
-                <button class="btn btn-outline-secondary btn-sm" onclick="document.getElementById('editorPptCard').classList.add('d-none')">Tutup</button>
+                <button class="btn btn-outline-secondary btn-sm" onclick="closeEditorDrawer()">Tutup</button>
               </div>
             </div>
           </div>
@@ -1652,6 +1664,34 @@
         </section>
 
       </main>
+    </div>
+
+    <!-- Drawer Editor Cepat (diisi dari tab Riwayat oleh app.js) -->
+    <div class="offcanvas offcanvas-end ws-editor-drawer" tabindex="-1" id="editorDrawer" aria-labelledby="editorDrawerTitle">
+      <div class="offcanvas-header">
+        <div>
+          <div class="fw-semibold" id="editorDrawerTitle">Editor Cepat</div>
+          <div class="small text-secondary">Sunting isi lalu render ulang tanpa memanggil AI.</div>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Tutup"></button>
+      </div>
+      <div class="offcanvas-body" id="editorDrawerBody"></div>
+    </div>
+  </div>
+
+  <!-- Command Palette (Ctrl/Cmd + K) -->
+  <div id="cmdPalette" class="cmd-overlay" hidden>
+    <div class="cmd-panel" role="dialog" aria-modal="true" aria-label="Cari alat">
+      <div class="cmd-input-wrap">
+        <i class="bi bi-search"></i>
+        <input type="text" id="cmdInput" class="cmd-input" placeholder="Cari alat atau aksi..." autocomplete="off" spellcheck="false" />
+        <kbd class="kbd-hint">Esc</kbd>
+      </div>
+      <div class="cmd-list" id="cmdList" role="listbox"></div>
+      <div class="cmd-foot">
+        <span><kbd class="kbd-hint">↑</kbd> <kbd class="kbd-hint">↓</kbd> pilih</span>
+        <span><kbd class="kbd-hint">Enter</kbd> buka</span>
+      </div>
     </div>
   </div>
 
