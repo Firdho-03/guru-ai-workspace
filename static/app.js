@@ -337,11 +337,15 @@ function renderDashboardData(data) {
   if (!data.recent_documents || !data.recent_documents.length) {
     tbody.innerHTML = `
       <tr>
-        <td colspan="3" class="text-center py-4">
-          <div class="text-secondary small mb-2">Belum ada dokumen. Mulai dari mengunggah modul referensi Anda.</div>
-          <button type="button" class="btn btn-outline-primary btn-sm" onclick="switchTab('modules')">
-            <i class="bi bi-cloud-arrow-up me-1"></i>Unggah Modul Pertama
-          </button>
+        <td colspan="3" class="empty-cell">
+          <div class="empty-state">
+            <span class="empty-state-icon"><i class="bi bi-file-earmark-plus"></i></span>
+            <div class="empty-state-title">Belum ada dokumen</div>
+            <div class="empty-state-text">Unggah modul referensi dulu, lalu susun RPP, soal, dan presentasi.</div>
+            <button type="button" class="btn btn-outline-primary btn-sm" onclick="switchTab('modules')">
+              <i class="bi bi-cloud-arrow-up me-1"></i>Unggah Modul Pertama
+            </button>
+          </div>
         </td>
       </tr>
     `;
@@ -595,7 +599,17 @@ async function loadModules(selectId = null) {
     selects.forEach((s) => {
       s.innerHTML = `<option value="">-- Belum ada modul, unggah di Pustaka Modul atau tab RPP --</option>`;
     });
-    tbody.innerHTML = `<tr><td colspan="5" class="text-center text-secondary py-4">Belum ada modul di pustaka akun Anda.</td></tr>`;
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="5" class="empty-cell">
+          <div class="empty-state">
+            <span class="empty-state-icon"><i class="bi bi-folder2-open"></i></span>
+            <div class="empty-state-title">Pustaka masih kosong</div>
+            <div class="empty-state-text">Unggah file di formulir atas atau impor dari tautan.</div>
+          </div>
+        </td>
+      </tr>
+    `;
     return;
   }
 
@@ -616,9 +630,9 @@ async function loadModules(selectId = null) {
         <div class="fw-semibold">${escapeHtml(m.filename)}</div>
         <div class="text-secondary small">${escapeHtml(m.created_at)}</div>
       </td>
-      <td>${escapeHtml(m.page_range)}</td>
-      <td class="tabular-nums">${m.char_count.toLocaleString("id-ID")}</td>
-      <td class="text-secondary small">${escapeHtml(m.preview)}...</td>
+      <td class="d-none d-md-table-cell">${escapeHtml(m.page_range)}</td>
+      <td class="d-none d-md-table-cell tabular-nums">${m.char_count.toLocaleString("id-ID")}</td>
+      <td class="d-none d-lg-table-cell text-secondary small">${escapeHtml(m.preview)}...</td>
       <td class="text-end pe-3">
         <button class="btn btn-outline-danger btn-sm" onclick="deleteModule(${m.id})">Hapus</button>
       </td>
@@ -780,7 +794,17 @@ function renderCalendarWeeks(weeks, summary) {
   const tbody = document.getElementById("calendarWeeksBody");
   const sum = document.getElementById("calendarSummary");
   if (!weeks.length) {
-    tbody.innerHTML = '<tr><td colspan="5" class="text-center text-secondary small py-3">Belum ada kalender tersimpan.</td></tr>';
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="5" class="empty-cell">
+          <div class="empty-state empty-state-compact">
+            <span class="empty-state-icon"><i class="bi bi-calendar3"></i></span>
+            <div class="empty-state-title">Belum ada kalender tersimpan</div>
+            <div class="empty-state-text">Isi tanggal mulai, tanggal selesai, lalu simpan untuk menghitung minggu efektif.</div>
+          </div>
+        </td>
+      </tr>
+    `;
     if (sum) sum.textContent = "";
     return;
   }
@@ -1469,6 +1493,12 @@ function setHistoryFilter(filterType, btn) {
   renderDocumentsTable();
 }
 
+function resetHistoryFilter() {
+  document.getElementById("historySearchInput").value = "";
+  const allBtn = document.querySelector('#historyFilterPills [data-filter="all"]');
+  setHistoryFilter("all", allBtn);
+}
+
 async function loadDocuments() {
   const res = await apiFetch("/api/documents");
   const { documents } = await res.json();
@@ -1492,7 +1522,36 @@ function renderDocumentsTable() {
   });
 
   if (!filtered.length) {
-    tbody.innerHTML = `<tr><td colspan="5" class="text-center text-secondary py-4">Tidak ada dokumen yang cocok dengan filter saat ini.</td></tr>`;
+    const noDocs = !allDocumentsCache.length && activeHistoryFilter === "all" && !q;
+    tbody.innerHTML = noDocs
+      ? `
+      <tr>
+        <td colspan="5" class="empty-cell">
+          <div class="empty-state">
+            <span class="empty-state-icon"><i class="bi bi-clock-history"></i></span>
+            <div class="empty-state-title">Belum ada arsip dokumen</div>
+            <div class="empty-state-text">Dokumen yang Anda buat akan muncul di sini dan bisa disunting ulang.</div>
+            <button type="button" class="btn btn-outline-primary btn-sm" onclick="switchTab('paket')">
+              <i class="bi bi-box-seam me-1"></i>Buat Paket Ajar
+            </button>
+          </div>
+        </td>
+      </tr>
+    `
+      : `
+      <tr>
+        <td colspan="5" class="empty-cell">
+          <div class="empty-state empty-state-compact">
+            <span class="empty-state-icon"><i class="bi bi-search"></i></span>
+            <div class="empty-state-title">Tidak ada dokumen yang cocok</div>
+            <div class="empty-state-text">Ubah kata kunci atau tampilkan semua jenis dokumen.</div>
+            <button type="button" class="btn btn-outline-secondary btn-sm" onclick="resetHistoryFilter()">
+              <i class="bi bi-x-circle me-1"></i>Reset Filter
+            </button>
+          </div>
+        </td>
+      </tr>
+    `;
     return;
   }
 
@@ -1520,7 +1579,7 @@ function renderDocumentsTable() {
           <div>${escapeHtml(d.mata_pelajaran)}</div>
           <div class="text-secondary small">${escapeHtml(d.fase_kelas)}</div>
         </td>
-        <td><span class="badge text-bg-secondary bg-opacity-50 text-body">${escapeHtml(d.provider_used)}</span></td>
+        <td class="d-none d-md-table-cell"><span class="badge text-bg-secondary bg-opacity-50 text-body">${escapeHtml(d.provider_used)}</span></td>
         <td class="text-end pe-3">
           <div class="d-inline-flex flex-wrap gap-1 justify-content-end">
             ${editBtn}${docxBtn}${xlsxBtn}${pptxBtn}${pdfBtn}${zipBtn}
